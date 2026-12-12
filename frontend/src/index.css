@@ -1,0 +1,59 @@
+:root {
+  font-family: "Manrope", sans-serif;
+  color: #ffffff;
+  background: #050507;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --bg: #050507;
+  --bg-soft: #191919;
+  --purple: #00cfff;
+  --purple-light: #ffd166;
+  --white: #ffffff;
+  --muted: #a9adbb;
+  --line: rgba(0, 207, 255, 0.19);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--bg);
+}
+button,
+input {
+  font: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  color: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+::selection {
+  color: #030308;
+  background: #ffd166;
+}
+:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 3px;
+}

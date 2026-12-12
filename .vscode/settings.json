@@ -1,0 +1,9 @@
+{
+  "remote.portsAttributes": {
+    "5174": {
+      "label": "FLASH CLOTHING storefront",
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
+    }
+  }
+}

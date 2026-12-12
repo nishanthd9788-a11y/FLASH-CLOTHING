@@ -1,0 +1,16 @@
+{
+  "name": "flash-clothing-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev:frontend",
+    "dev:frontend": "npm run dev --workspace=flash-clothing-frontend",
+    "dev:backend": "npm run dev --workspace=flash-clothing-backend",
+    "build:frontend": "npm run build --workspace=flash-clothing-frontend",
+    "start:backend": "npm run start --workspace=flash-clothing-backend"
+  }
+}

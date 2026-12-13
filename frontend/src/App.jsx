@@ -19,41 +19,34 @@ import {
   ProductDetailsPage,
   ProductListingPage,
 } from "./CommercePages.jsx";
+import AdminProductsPage from "./AdminProductsPage.jsx";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 const categoryFilters = [
   { label: "All pieces", value: "All", apiCategory: "" },
   {
-    label: "Aesthetic T-Shirts",
-    value: "Aesthetic T-Shirts",
+    label: "T-Shirts",
+    value: "T-Shirts",
     apiCategory: "T-Shirts",
     matches: (product) => product.category === "T-Shirts",
   },
   {
-    label: "Oversized T-Shirts",
-    value: "Oversized T-Shirts",
-    apiCategory: "T-Shirts",
-    matches: (product) =>
-      product.category === "T-Shirts" &&
-      /oversized|boxy/i.test(`${product.name} ${product.description || ""}`),
-  },
-  {
     label: "Full Sleeve T-Shirts",
     value: "Full Sleeve T-Shirts",
-    apiCategory: "T-Shirts",
-    matches: (product) =>
-      product.category === "T-Shirts" &&
-      /full sleeve|long sleeve/i.test(
-        `${product.name} ${product.description || ""}`,
-      ),
+    apiCategory: "Full Sleeve T-Shirts",
+    matches: (product) => product.category === "Full Sleeve T-Shirts",
   },
   {
-    label: "Zip Full Sleeve T-Shirts",
-    value: "Zip Full Sleeve T-Shirts",
-    apiCategory: "T-Shirts",
-    matches: (product) =>
-      product.category === "T-Shirts" &&
-      /zip/i.test(`${product.name} ${product.description || ""}`),
+    label: "Half Sleeve T-Shirts",
+    value: "Half Sleeve T-Shirts",
+    apiCategory: "Half Sleeve T-Shirts",
+    matches: (product) => product.category === "Half Sleeve T-Shirts",
+  },
+  {
+    label: "Jerseys",
+    value: "Jerseys",
+    apiCategory: "Jerseys",
+    matches: (product) => product.category === "Jerseys",
   },
   {
     label: "Jackets",
@@ -61,71 +54,59 @@ const categoryFilters = [
     apiCategory: "Jackets",
     matches: (product) => product.category === "Jackets",
   },
-  {
-    label: "Pants",
-    value: "Pants",
-    apiCategory: "Pants",
-    matches: (product) => product.category === "Pants",
-  },
-  {
-    label: "Accessories",
-    value: "Accessories",
-    apiCategory: "Accessories",
-    matches: (product) => product.category === "Accessories",
-  },
 ];
 const categoryCards = [
   {
-    name: "Aesthetic T-Shirts",
+    name: "T-Shirts",
     image: "category-tshirts.jpg",
-    filter: "Aesthetic T-Shirts",
     to: "/collections/t-shirts",
   },
   {
-    name: "Oversized T-Shirts",
+    name: "Full Sleeve T-Shirts",
     image: "feature-fashion-03.jpg",
-    filter: "Oversized T-Shirts",
-    to: "/collections/t-shirts",
+    to: "/collections/full-sleeve",
+  },
+  {
+    name: "Half Sleeve T-Shirts",
+    image: "category-tshirts-aesthetic.jpg",
+    to: "/collections/half-sleeve",
+  },
+  {
+    name: "Jerseys",
+    image: "feature-fashion-04.jpg",
+    to: "/collections/jerseys",
   },
   {
     name: "Jackets",
     image: "category-jackets-aesthetic.jpg",
-    filter: "Jackets",
     to: "/collections/jackets",
-  },
-  {
-    name: "Pants",
-    image: "category-pants-aesthetic.jpg",
-    filter: "Pants",
-    to: "/collections/pants",
-  },
-  {
-    name: "Accessories",
-    image: "category-accessories.jpg",
-    filter: "Accessories",
-    to: "/collections",
   },
 ];
 const collectionLinks = [
   {
-    name: "Aesthetic T-Shirts",
-    image: "/images/category-tshirts-aesthetic.jpg",
+    name: "T-Shirts",
+    image: "/images/category-tshirts.jpg",
     to: "/collections/t-shirts",
   },
   {
-    name: "Full Sleeve",
+    name: "Full Sleeve T-Shirts",
     image: "/images/feature-fashion-04.jpg",
     to: "/collections/full-sleeve",
+  },
+  {
+    name: "Half Sleeve T-Shirts",
+    image: "/images/category-tshirts-aesthetic.jpg",
+    to: "/collections/half-sleeve",
+  },
+  {
+    name: "Jerseys",
+    image: "/images/feature-fashion-04.jpg",
+    to: "/collections/jerseys",
   },
   {
     name: "Jackets",
     image: "/images/category-jackets-aesthetic.jpg",
     to: "/collections/jackets",
-  },
-  {
-    name: "Pants",
-    image: "/images/category-pants-aesthetic.jpg",
-    to: "/collections/pants",
   },
 ];
 const heroImage = "/images/feature-fashion-05.jpg";
@@ -148,6 +129,12 @@ function readStored(key, fallback) {
 
 function money(value) {
   return currencyFormatter.format(Number(value) || 0);
+}
+
+function productImageUrl(imageUrl) {
+  if (typeof imageUrl === "string" && imageUrl.startsWith("/uploads/") && API_URL)
+    return `${API_URL.replace(/\/$/, "")}${imageUrl}`;
+  return imageUrl;
 }
 
 async function readApiResponse(response) {
@@ -257,6 +244,7 @@ const FeaturedProductCard = memo(function FeaturedProductCard({
   isWished,
   onToggleWishlist,
 }) {
+  const hasSizes = Array.isArray(product.sizes) && product.sizes.length > 0;
   return (
     <article className="featured-card" data-reveal>
       <button
@@ -265,7 +253,7 @@ const FeaturedProductCard = memo(function FeaturedProductCard({
         aria-label={`View ${product.name} details`}
       >
         <img
-          src={product.imageUrl}
+          src={productImageUrl(product.imageUrl)}
           alt={product.name}
           loading="lazy"
           decoding="async"
@@ -290,9 +278,9 @@ const FeaturedProductCard = memo(function FeaturedProductCard({
       <button
         className="add-button"
         disabled={product.stock === 0}
-        onClick={() => onAdd(product)}
+        onClick={() => (hasSizes ? onSelect(product) : onAdd(product))}
       >
-        {product.stock === 0 ? "Sold out" : "Add to bag"} <span>+</span>
+        {product.stock === 0 ? "Sold out" : hasSizes ? "Choose size" : "Add to bag"} <span>+</span>
       </button>
     </article>
   );
@@ -306,6 +294,7 @@ const ProductCard = memo(function ProductCard({
   isWished,
   onToggleWishlist,
 }) {
+  const hasSizes = Array.isArray(product.sizes) && product.sizes.length > 0;
   return (
     <article
       className="product-card"
@@ -318,7 +307,7 @@ const ProductCard = memo(function ProductCard({
         aria-label={`View ${product.name} details`}
       >
         <img
-          src={product.imageUrl}
+          src={productImageUrl(product.imageUrl)}
           alt={product.name}
           loading="lazy"
           decoding="async"
@@ -353,9 +342,9 @@ const ProductCard = memo(function ProductCard({
       <button
         className="add-button"
         disabled={product.stock === 0}
-        onClick={() => onAdd(product)}
+        onClick={() => (hasSizes ? onSelect(product) : onAdd(product))}
       >
-        {product.stock === 0 ? "Sold out" : "Add to bag"} <span>+</span>
+        {product.stock === 0 ? "Sold out" : hasSizes ? "Choose size" : "Add to bag"} <span>+</span>
       </button>
     </article>
   );
@@ -388,10 +377,11 @@ function App() {
   cartRef.current = cart;
 
   const routeCategory = {
-    "/collections/t-shirts": "Aesthetic T-Shirts",
+    "/collections/t-shirts": "T-Shirts",
     "/collections/full-sleeve": "Full Sleeve T-Shirts",
+    "/collections/half-sleeve": "Half Sleeve T-Shirts",
+    "/collections/jerseys": "Jerseys",
     "/collections/jackets": "Jackets",
-    "/collections/pants": "Pants",
   }[location.pathname] || "All";
   const needsProductData =
     location.pathname === "/" ||
@@ -531,7 +521,10 @@ function App() {
     };
   }, [location.pathname]);
   useEffect(() => {
-    if (!user && !["/account", "/checkout"].includes(location.pathname))
+    if (
+      !user &&
+      !["/account", "/checkout"].includes(location.pathname)
+    )
       return undefined;
     if (sessionCheckStarted.current) return undefined;
     sessionCheckStarted.current = true;
@@ -569,6 +562,9 @@ function App() {
         })
         .filter(Boolean),
     [cart, productsById],
+  );
+  const hasUnselectedSizes = cartItems.some(
+    (item) => item.product.sizes?.length > 0 && !item.size,
   );
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
   const total = cartItems.reduce(
@@ -648,28 +644,44 @@ function App() {
   }
 
   const addToCart = useCallback(
-    (product, amount = 1) => {
+    (product, amount = 1, selectedSize = "") => {
+      const availableSizes = Array.isArray(product.sizes) ? product.sizes : [];
+      if (
+        (availableSizes.length > 0 && !availableSizes.includes(selectedSize)) ||
+        (availableSizes.length === 0 && selectedSize)
+      ) {
+        setNotice("Choose an available size before adding this piece.");
+        return;
+      }
       if (product.stock < amount) {
         setNotice("This piece is currently sold out.");
         return;
       }
       const existing = cartRef.current.find(
-        (item) => String(item.productId) === String(product.id),
+        (item) =>
+          String(item.productId) === String(product.id) &&
+          (item.size || "") === selectedSize,
       );
       const quantity = existing
         ? Math.min(existing.quantity + amount, product.stock ?? 99)
         : amount;
       setCart((current) => {
         const currentItem = current.find(
-          (item) => String(item.productId) === String(product.id),
+          (item) =>
+            String(item.productId) === String(product.id) &&
+            (item.size || "") === selectedSize,
         );
         if (currentItem)
           return current.map((item) =>
-            String(item.productId) === String(product.id)
+            String(item.productId) === String(product.id) &&
+            (item.size || "") === selectedSize
               ? { ...item, quantity }
               : item,
           );
-        return [...current, { productId: product.id, quantity, product }];
+        return [
+          ...current,
+          { productId: product.id, size: selectedSize, quantity, product },
+        ];
       });
       if (user) {
         fetch(`${API_URL}/api/cart/items`, {
@@ -678,7 +690,7 @@ function App() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ productId: product.id, quantity }),
+          body: JSON.stringify({ productId: product.id, quantity, size: selectedSize }),
         })
           .then(async (response) => {
             if (!response.ok) {
@@ -710,9 +722,11 @@ function App() {
     [addToCart, navigate, toggleWishlist, wishlist],
   );
 
-  function updateQuantity(productId, quantity) {
+  function updateQuantity(productId, size, quantity) {
     const item = cartRef.current.find(
-      (entry) => String(entry.productId) === String(productId),
+      (entry) =>
+        String(entry.productId) === String(productId) &&
+        (entry.size || "") === size,
     );
     if (quantity > (item?.product?.stock ?? Number.MAX_SAFE_INTEGER)) {
       setNotice("That quantity exceeds the available stock.");
@@ -720,9 +734,14 @@ function App() {
     }
     setCart((current) =>
       quantity < 1
-        ? current.filter((item) => String(item.productId) !== String(productId))
+        ? current.filter(
+            (item) =>
+              String(item.productId) !== String(productId) ||
+              (item.size || "") !== size,
+          )
         : current.map((item) =>
-            String(item.productId) === String(productId)
+            String(item.productId) === String(productId) &&
+            (item.size || "") === size
               ? { ...item, quantity }
               : item,
           ),
@@ -730,7 +749,7 @@ function App() {
     if (user) {
       const request =
         quantity < 1
-          ? fetch(`${API_URL}/api/cart/items/${productId}`, {
+          ? fetch(`${API_URL}/api/cart/items/${productId}?size=${encodeURIComponent(size)}`, {
               method: "DELETE",
               credentials: "include",
             })
@@ -740,7 +759,7 @@ function App() {
               headers: {
                 "Content-Type": "application/json",
               },
-              body: JSON.stringify({ productId, quantity }),
+              body: JSON.stringify({ productId, quantity, size }),
             });
       request
         .then(async (response) => {
@@ -750,6 +769,73 @@ function App() {
           }
         })
         .catch((error) => setNotice(error.message));
+    }
+  }
+
+  async function updateCartSize(productId, oldSize, newSize) {
+    if (!newSize) return;
+    const item = cartRef.current.find(
+        (entry) =>
+          String(entry.productId) === String(productId) &&
+          (entry.size || "") === oldSize,
+    );
+    if (!item || !item.product.sizes?.includes(newSize)) {
+        setNotice("Choose an available size for this product.");
+        return;
+    }
+    const existing = cartRef.current.find(
+        (entry) =>
+          String(entry.productId) === String(productId) &&
+          (entry.size || "") === newSize,
+    );
+    const quantity = Math.min(
+        (existing?.quantity || 0) + item.quantity,
+        item.product.stock,
+    );
+    setCart((current) => {
+        if (existing)
+          return current
+            .filter(
+              (entry) =>
+                String(entry.productId) !== String(productId) ||
+                (entry.size || "") !== oldSize,
+            )
+            .map((entry) =>
+              String(entry.productId) === String(productId) &&
+              (entry.size || "") === newSize
+                ? { ...entry, quantity }
+                : entry,
+            );
+        return current.map((entry) =>
+          String(entry.productId) === String(productId) &&
+          (entry.size || "") === oldSize
+            ? { ...entry, size: newSize }
+            : entry,
+        );
+    });
+    if (user) {
+        try {
+          const saveResponse = await fetch(`${API_URL}/api/cart/items`, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ productId, quantity, size: newSize }),
+          });
+          if (!saveResponse.ok) {
+            const body = await readApiResponse(saveResponse);
+            throw new Error(body.message || "Could not save your selected size.");
+          }
+          const removeResponse = await fetch(
+            `${API_URL}/api/cart/items/${productId}?size=${encodeURIComponent(oldSize)}`,
+            { method: "DELETE", credentials: "include" },
+          );
+          if (!removeResponse.ok) {
+            const body = await readApiResponse(removeResponse);
+            throw new Error(body.message || "Could not remove the previous size.");
+          }
+        } catch (error) {
+          setNotice(error.message);
+        }
     }
   }
 
@@ -765,6 +851,7 @@ function App() {
         body: JSON.stringify({
           productId: item.productId,
           quantity: item.quantity,
+          size: item.size || "",
         }),
       });
       if (!response.ok) {
@@ -783,6 +870,7 @@ function App() {
     setCart(
       (body.data || []).map((item) => ({
         productId: item.productId,
+        size: item.size || "",
         quantity: item.quantity,
         product: item.product,
       })),
@@ -829,6 +917,12 @@ function App() {
       throw new Error("Sign in or create an account before checkout.");
     }
     if (!cartItems.length) throw new Error("Your bag is empty.");
+    if (
+      cartItems.some(
+        (item) => item.product.sizes?.length > 0 && !item.size,
+      )
+    )
+      throw new Error("Choose a size for each clothing item before checkout.");
     setNotice("Creating your order...");
     try {
       const response = await fetch(`${API_URL}/api/orders`, {
@@ -838,9 +932,10 @@ function App() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          items: cart.map(({ productId, quantity }) => ({
+          items: cart.map(({ productId, quantity, size }) => ({
             productId,
             quantity,
+            size: size || "",
           })),
           shippingAddress,
         }),
@@ -977,6 +1072,15 @@ function App() {
           <Link className={location.pathname.startsWith("/collections") ? "active" : ""} onClick={() => setMenuOpen(false)} to="/collections">Collections</Link>
           <Link className={location.pathname === "/about" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/about">About</Link>
           <Link className={location.pathname === "/contact" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/contact">Contact</Link>
+          {user?.role === "admin" && (
+            <Link
+              className={location.pathname.startsWith("/admin") ? "active" : ""}
+              onClick={() => setMenuOpen(false)}
+              to="/admin/products"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
         <div className="header-actions">
           <button className="icon-button" onClick={focusSearch} aria-label="Search products">
@@ -1025,16 +1129,16 @@ function App() {
           <div className="collection-feature-grid">
             <div className="collection-art">
               <img
-                src="/images/category-pants-aesthetic.jpg"
-                alt="A considered streetwear outfit laid out as an editorial flatlay"
+                src="/images/category-tshirts-aesthetic.jpg"
+                alt="A considered T-shirt in an editorial studio photograph"
                 loading="lazy"
                 decoding="async"
               />
               <span className="art-index">A STUDY IN FORM <b>01—03</b></span>
               <div className="collection-art-inset">
                 <img
-                  src="/images/category-accessories.jpg"
-                  alt="Minimal gold-framed sunglasses"
+                  src="/images/feature-fashion-03.jpg"
+                  alt="Editorial portrait in a clean white T-shirt"
                   loading="lazy"
                   decoding="async"
                 />
@@ -1151,7 +1255,7 @@ function App() {
             <Link className="outline-button" to="/shop">Find your fit <span>↗</span></Link>
           </div>
           <div className="story-image">
-            <img src="/images/category-accessories.jpg" alt="Minimal sunglasses chosen as part of the FLASH everyday edit" loading="lazy" />
+            <img src="/images/category-tshirts.jpg" alt="A FLASH CLOTHING T-shirt from the everyday edit" loading="lazy" />
             <span>EVERYDAY, RECONSIDERED</span>
           </div>
           <span className="story-watermark">FLASH</span>
@@ -1267,7 +1371,7 @@ function App() {
         element={
           <main>
             <ProductListingPage
-              title="Aesthetic T-Shirts"
+              title="T-Shirts"
               eyebrow="THE T-SHIRT EDIT"
               products={visibleProducts}
               loading={loading}
@@ -1290,8 +1394,54 @@ function App() {
         element={
           <main>
             <ProductListingPage
-              title="Full Sleeve"
+              title="Full Sleeve T-Shirts"
               eyebrow="THE LONG-SLEEVE EDIT"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections/half-sleeve"
+        element={
+          <main>
+            <ProductListingPage
+              title="Half Sleeve T-Shirts"
+              eyebrow="THE HALF-SLEEVE EDIT"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections/jerseys"
+        element={
+          <main>
+            <ProductListingPage
+              title="Jerseys"
+              eyebrow="THE JERSEY EDIT"
               products={visibleProducts}
               loading={loading}
               error={productError}
@@ -1315,29 +1465,6 @@ function App() {
             <ProductListingPage
               title="Jackets"
               eyebrow="THE OUTER LAYER"
-              products={visibleProducts}
-              loading={loading}
-              error={productError}
-              category={category}
-              categories={categoryFilters}
-              onCategoryChange={changeCategory}
-              query={query}
-              onQueryChange={setQuery}
-              sort={sort}
-              onSortChange={setSort}
-              onRetry={fetchProducts}
-              renderProductCard={renderProductCard}
-            />
-          </main>
-        }
-      />
-      <Route
-        path="/collections/pants"
-        element={
-          <main>
-            <ProductListingPage
-              title="Pants"
-              eyebrow="THE LOWER LAYER"
               products={visibleProducts}
               loading={loading}
               error={productError}
@@ -1402,6 +1529,7 @@ function App() {
               count={cartCount}
               total={total}
               onUpdateQuantity={updateQuantity}
+              onUpdateSize={updateCartSize}
             />
           </main>
         }
@@ -1426,6 +1554,10 @@ function App() {
             />
           </main>
         }
+      />
+      <Route
+        path="/admin/products"
+        element={<main><AdminProductsPage user={user} /></main>}
       />
       <Route path="/order-success" element={<main><OrderSuccessPage /></main>} />
       <Route path="*" element={<main><NotFoundPage /></main>} />
@@ -1532,16 +1664,40 @@ function App() {
               <>
                 <div className="cart-lines">
                   {cartItems.map((item) => (
-                    <article className="cart-line" key={item.productId}>
-                      <img src={item.product.imageUrl} alt="" />
+                    <article className="cart-line" key={`${item.productId}-${item.size || ""}`}>
+                      <img src={productImageUrl(item.product.imageUrl)} alt="" />
                       <div className="cart-line-info">
                         <h3>{item.product.name}</h3>
                         <p>{money(item.product.price)}</p>
+                        {Array.isArray(item.product.sizes) &&
+                          item.product.sizes.length > 0 && (
+                            <label className="cart-size-select">
+                              Size
+                              <select
+                                value={item.size || ""}
+                                onChange={(event) =>
+                                  updateCartSize(
+                                    item.productId,
+                                    item.size || "",
+                                    event.target.value,
+                                  )
+                                }
+                              >
+                                <option value="">Choose size</option>
+                                {item.product.sizes.map((size) => (
+                                  <option key={size} value={size}>
+                                    {size}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                        {item.size && <p>Selected: {item.size}</p>}
                         <div className="quantity-control">
                           <button
                             aria-label="Decrease quantity"
                             onClick={() =>
-                              updateQuantity(item.productId, item.quantity - 1)
+                              updateQuantity(item.productId, item.size || "", item.quantity - 1)
                             }
                           >
                             −
@@ -1550,14 +1706,14 @@ function App() {
                           <button
                             aria-label="Increase quantity"
                             onClick={() =>
-                              updateQuantity(item.productId, item.quantity + 1)
+                              updateQuantity(item.productId, item.size || "", item.quantity + 1)
                             }
                           >
                             +
                           </button>
                           <button
                             className="remove-item"
-                            onClick={() => updateQuantity(item.productId, 0)}
+                            onClick={() => updateQuantity(item.productId, item.size || "", 0)}
                           >
                             Remove
                           </button>
@@ -1572,13 +1728,17 @@ function App() {
                     <b>{money(total)}</b>
                   </p>
                   <small>Shipping and taxes calculated at checkout.</small>
-                  <Link
-                    className="primary-button checkout-button"
-                    to="/checkout"
-                    onClick={() => setCartOpen(false)}
-                  >
-                    Continue to checkout <span>↗</span>
-                  </Link>
+                  {hasUnselectedSizes ? (
+                    <p className="form-note">Choose a size for each piece before checkout.</p>
+                  ) : (
+                    <Link
+                      className="primary-button checkout-button"
+                      to="/checkout"
+                      onClick={() => setCartOpen(false)}
+                    >
+                      Continue to checkout <span>↗</span>
+                    </Link>
+                  )}
                   <Link className="text-link" to="/cart" onClick={() => setCartOpen(false)}>
                     View full bag
                   </Link>

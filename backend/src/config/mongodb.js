@@ -5,6 +5,26 @@ export async function connectMongoDB() {
   if (!uri)
     throw new Error("MONGODB_URI is required when DATABASE_PROVIDER=mongodb.");
   await mongoose.connect(uri);
+  const cartItems = mongoose.connection.collection("cartitems");
+  await cartItems.createIndex(
+    { userId: 1, productId: 1, size: 1 },
+    { unique: true },
+  );
+  await cartItems.updateMany(
+    { size: { $exists: false } },
+    { $set: { size: "" } },
+  );
+  const cartIndexes = await cartItems.indexes();
+  for (const index of cartIndexes) {
+    const keys = Object.keys(index.key || {});
+    if (
+      index.unique &&
+      keys.length === 2 &&
+      keys.includes("userId") &&
+      keys.includes("productId")
+    )
+      await cartItems.dropIndex(index.name);
+  }
   const orders = mongoose.connection.collection("orders");
   await orders.updateMany(
     { fulfillmentStatus: { $exists: false } },

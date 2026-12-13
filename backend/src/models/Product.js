@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 import { getMySQLPool } from "../config/mysql.js";
+import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_SIZES,
+} from "../config/product-categories.js";
 
 const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 160 },
@@ -7,8 +11,12 @@ const productSchema = new mongoose.Schema({
   description: { type: String, default: "" },
   category: {
     type: String,
-    enum: ["T-Shirts", "Jackets", "Pants", "Accessories"],
+    enum: PRODUCT_CATEGORIES,
     required: true,
+  },
+  sizes: {
+    type: [{ type: String, enum: PRODUCT_SIZES }],
+    default: [],
   },
   price: { type: Number, required: true, min: 0 },
   imageUrl: { type: String, required: true },
@@ -23,6 +31,12 @@ const MongoProduct =
 
 function normalize(row) {
   if (!row) return null;
+  const sizes =
+    Array.isArray(row.sizes)
+      ? row.sizes
+      : typeof row.sizes === "string"
+        ? JSON.parse(row.sizes)
+        : [];
   return {
     ...row,
     id: row.id ?? String(row._id),
@@ -30,6 +44,7 @@ function normalize(row) {
     createdAt: row.createdAt ?? row.created_at,
     price: Number(row.price),
     stock: Number(row.stock),
+    sizes,
     featured: Boolean(row.featured),
   };
 }
@@ -39,7 +54,7 @@ export class Product {
     if (
       (process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb"
     ) {
-      const filter = {};
+      const filter = { category: { $in: PRODUCT_CATEGORIES } };
       if (category) filter.category = category;
       if (search) {
         const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -52,8 +67,9 @@ export class Product {
         await MongoProduct.find(filter).sort({ createdAt: -1 }).lean()
       ).map(normalize);
     }
-    const conditions = [];
-    const values = [];
+    const categoryPlaceholders = PRODUCT_CATEGORIES.map(() => "?").join(", ");
+    const conditions = [`category IN (${categoryPlaceholders})`];
+    const values = [...PRODUCT_CATEGORIES];
     if (category) {
       conditions.push("category = ?");
       values.push(category);
@@ -64,7 +80,7 @@ export class Product {
     }
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
     const [rows] = await getMySQLPool().execute(
-      `SELECT id, name, slug, description, category, price, image_url, stock, featured, created_at FROM products ${where} ORDER BY created_at DESC`,
+      `SELECT id, name, slug, description, category, sizes, price, image_url, stock, featured, created_at FROM products ${where} ORDER BY created_at DESC`,
       values,
     );
     return rows.map((row) => normalize({ ...row, createdAt: row.created_at }));
@@ -76,13 +92,17 @@ export class Product {
       (process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb"
     ) {
       const validIds = ids.filter((id) => mongoose.isValidObjectId(id));
-      const rows = await MongoProduct.find({ _id: { $in: validIds } }).lean();
+      const rows = await MongoProduct.find({
+        _id: { $in: validIds },
+        category: { $in: PRODUCT_CATEGORIES },
+      }).lean();
       return rows.map(normalize);
     }
     const placeholders = ids.map(() => "?").join(", ");
+    const categoryPlaceholders = PRODUCT_CATEGORIES.map(() => "?").join(", ");
     const [rows] = await getMySQLPool().execute(
-      `SELECT id, name, slug, description, category, price, image_url, stock, featured, created_at FROM products WHERE id IN (${placeholders})`,
-      ids,
+      `SELECT id, name, slug, description, category, sizes, price, image_url, stock, featured, created_at FROM products WHERE category IN (${categoryPlaceholders}) AND id IN (${placeholders})`,
+      [...PRODUCT_CATEGORIES, ...ids],
     );
     return rows.map((row) => normalize({ ...row, createdAt: row.created_at }));
   }
@@ -92,11 +112,16 @@ export class Product {
       (process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb"
     ) {
       if (!mongoose.isValidObjectId(id)) return null;
-      return normalize(await MongoProduct.findById(id).lean());
+      return normalize(
+        await MongoProduct.findOne({
+          _id: id,
+          category: { $in: PRODUCT_CATEGORIES },
+        }).lean(),
+      );
     }
     const [rows] = await getMySQLPool().execute(
-      "SELECT * FROM products WHERE id = ?",
-      [id],
+      "SELECT * FROM products WHERE id = ? AND category IN (?, ?, ?, ?, ?)",
+      [id, ...PRODUCT_CATEGORIES],
     );
     return normalize(rows[0] && { ...rows[0], createdAt: rows[0].created_at });
   }
@@ -105,12 +130,13 @@ export class Product {
     if ((process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb")
       return normalize(await MongoProduct.create(data));
     const [result] = await getMySQLPool().execute(
-      "INSERT INTO products (name, slug, description, category, price, image_url, stock, featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO products (name, slug, description, category, sizes, price, image_url, stock, featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       [
         data.name,
         data.slug,
         data.description,
         data.category,
+        JSON.stringify(data.sizes || []),
         data.price,
         data.imageUrl,
         data.stock,
@@ -137,6 +163,7 @@ export class Product {
       slug: "slug",
       description: "description",
       category: "category",
+      sizes: "sizes",
       price: "price",
       imageUrl: "image_url",
       stock: "stock",
@@ -147,7 +174,12 @@ export class Product {
     const assignments = entries.map(([key]) => `${fields[key]} = ?`).join(", ");
     await getMySQLPool().execute(
       `UPDATE products SET ${assignments} WHERE id = ?`,
-      [...entries.map(([, value]) => value), id],
+      [
+        ...entries.map(([key, value]) =>
+          key === "sizes" ? JSON.stringify(value) : value,
+        ),
+        id,
+      ],
     );
     return this.findById(id);
   }

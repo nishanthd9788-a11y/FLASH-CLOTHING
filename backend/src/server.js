@@ -1,8 +1,10 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import { dirname, resolve } from "node:path";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
+import { fileURLToPath } from "node:url";
 import {
   connectDatabase,
   getDatabaseStatus,
@@ -27,10 +29,22 @@ const allowedFrontendOrigins = new Set(
 );
 
 const app = express();
+const uploadsDirectory = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../uploads",
+);
 const databaseBackedApiPath =
   /^\/(?:auth\/(?:login|register|logout|me)(?:\/|$)|products(?:\/|$)|cart(?:\/|$)|orders(?:\/|$)|admin(?:\/|$))/;
 app.disable("x-powered-by");
 app.use(helmet());
+app.use(
+  "/uploads",
+  express.static(uploadsDirectory, {
+    fallthrough: false,
+    index: false,
+    maxAge: "1d",
+  }),
+);
 app.use(
   cors({
     origin: (origin, callback) =>

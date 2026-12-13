@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS products (
   name VARCHAR(160) NOT NULL,
   slug VARCHAR(180) NOT NULL,
   description VARCHAR(2000) NOT NULL DEFAULT '',
-  category ENUM('T-Shirts', 'Jackets', 'Pants', 'Accessories') NOT NULL,
+  category VARCHAR(40) NOT NULL,
+  sizes JSON NULL,
   price DECIMAL(10, 2) NOT NULL,
   image_url VARCHAR(500) NOT NULL,
   stock INT UNSIGNED NOT NULL DEFAULT 0,
@@ -67,6 +68,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   order_id BIGINT UNSIGNED NOT NULL,
   product_id BIGINT UNSIGNED NULL,
   product_name VARCHAR(160) NOT NULL,
+  size VARCHAR(8) NOT NULL DEFAULT '',
   quantity INT UNSIGNED NOT NULL,
   unit_price DECIMAL(10, 2) NOT NULL,
   PRIMARY KEY (id),
@@ -78,29 +80,30 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS cart_items (
   user_id BIGINT UNSIGNED NOT NULL,
   product_id BIGINT UNSIGNED NOT NULL,
+  size VARCHAR(8) NOT NULL DEFAULT '',
   quantity INT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (user_id, product_id),
+  PRIMARY KEY (user_id, product_id, size),
   CONSTRAINT fk_cart_items_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_cart_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-INSERT INTO products (name, slug, description, category, price, image_url, stock, featured)
+INSERT INTO products (name, slug, description, category, sizes, price, image_url, stock, featured)
 VALUES
-  ('Essential Boxy Tee', 'essential-boxy-tee', 'A heavyweight everyday tee with a relaxed, clean silhouette.', 'T-Shirts', 1299.00, '/images/category-tshirts.jpg', 40, TRUE),
-  ('After Hours Graphic Tee', 'after-hours-graphic-tee', 'A statement graphic tee designed for off-duty hours.', 'T-Shirts', 1599.00, '/images/feature-fashion-01.jpg', 28, TRUE),
-  ('Midnight Moto Jacket', 'midnight-moto-jacket', 'A sharp, layered outerwear piece with a modern fit.', 'Jackets', 5499.00, '/images/category-jackets.jpg', 12, TRUE),
-  ('Shadow Utility Jacket', 'shadow-utility-jacket', 'Utility-inspired details meet everyday streetwear comfort.', 'Jackets', 4899.00, '/images/category-jackets-aesthetic.jpg', 10, FALSE),
-  ('Relaxed Cargo Pants', 'relaxed-cargo-pants', 'Easy-moving cargo trousers with a tapered relaxed shape.', 'Pants', 3299.00, '/images/category-pants.jpg', 22, TRUE),
-  ('Everyday Straight Pants', 'everyday-straight-pants', 'A versatile straight-leg staple for daily rotation.', 'Pants', 2799.00, '/images/category-pants-aesthetic.jpg', 18, FALSE),
-  ('Flash Logo Cap', 'flash-logo-cap', 'A low-profile cap finished with a bold Flash detail.', 'Accessories', 999.00, '/images/category-accessories.jpg', 35, TRUE),
-  ('Crossbody Utility Bag', 'crossbody-utility-bag', 'A compact hands-free essential for the everyday carry.', 'Accessories', 1899.00, '/images/feature-fashion-05.jpg', 16, FALSE)
+  ('Essential Boxy Tee', 'essential-boxy-tee', 'A heavyweight everyday tee with a relaxed, clean silhouette.', 'T-Shirts', JSON_ARRAY('XS', 'S', 'M', 'L', 'XL', 'XXL'), 1299.00, '/images/category-tshirts.jpg', 40, TRUE),
+  ('After Hours Graphic Tee', 'after-hours-graphic-tee', 'A statement graphic tee designed for off-duty hours.', 'T-Shirts', JSON_ARRAY('XS', 'S', 'M', 'L', 'XL', 'XXL'), 1599.00, '/images/feature-fashion-01.jpg', 28, TRUE),
+  ('Everyday Long Sleeve Tee', 'everyday-long-sleeve-tee', 'A soft full-sleeve layer with a clean, considered fit.', 'Full Sleeve T-Shirts', JSON_ARRAY('XS', 'S', 'M', 'L', 'XL', 'XXL'), 1899.00, '/images/feature-fashion-03.jpg', 24, TRUE),
+  ('Studio Half Sleeve Tee', 'studio-half-sleeve-tee', 'A breathable half-sleeve staple for everyday rotation.', 'Half Sleeve T-Shirts', JSON_ARRAY('XS', 'S', 'M', 'L', 'XL', 'XXL'), 1499.00, '/images/category-tshirts-aesthetic.jpg', 30, TRUE),
+  ('Flash Match Jersey', 'flash-match-jersey', 'A lightweight jersey with a relaxed athletic silhouette.', 'Jerseys', JSON_ARRAY('S', 'M', 'L', 'XL', 'XXL'), 2399.00, '/images/feature-fashion-04.jpg', 20, TRUE),
+  ('Midnight Moto Jacket', 'midnight-moto-jacket', 'A sharp, layered outerwear piece with a modern fit.', 'Jackets', JSON_ARRAY('S', 'M', 'L', 'XL', 'XXL'), 5499.00, '/images/category-jackets.jpg', 12, TRUE),
+  ('Shadow Utility Jacket', 'shadow-utility-jacket', 'Utility-inspired details meet everyday streetwear comfort.', 'Jackets', JSON_ARRAY('S', 'M', 'L', 'XL', 'XXL'), 4899.00, '/images/category-jackets-aesthetic.jpg', 10, FALSE)
 AS new
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   description = VALUES(description),
   category = VALUES(category),
+  sizes = VALUES(sizes),
   price = VALUES(price),
   image_url = VALUES(image_url),
   stock = VALUES(stock),

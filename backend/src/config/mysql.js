@@ -38,6 +38,48 @@ export async function connectMySQL() {
       "ALTER TABLE orders ADD COLUMN shipping_address JSON NULL",
     );
   }
+  const [productCategoryColumn] = await pool.query(
+    "SHOW COLUMNS FROM products LIKE 'category'",
+  );
+  if (
+    productCategoryColumn.length > 0 &&
+    String(productCategoryColumn[0].Type).toLowerCase().startsWith("enum(")
+  ) {
+    await pool.query(
+      "ALTER TABLE products MODIFY category VARCHAR(40) NOT NULL",
+    );
+  }
+  const [productSizesColumn] = await pool.query(
+    "SHOW COLUMNS FROM products LIKE 'sizes'",
+  );
+  if (productSizesColumn.length === 0)
+    await pool.query("ALTER TABLE products ADD COLUMN sizes JSON NULL");
+  const [cartSizeColumn] = await pool.query(
+    "SHOW COLUMNS FROM cart_items LIKE 'size'",
+  );
+  if (cartSizeColumn.length === 0)
+    await pool.query(
+      "ALTER TABLE cart_items ADD COLUMN size VARCHAR(8) NOT NULL DEFAULT ''",
+    );
+  const [cartPrimaryKey] = await pool.query(
+    "SHOW INDEX FROM cart_items WHERE Key_name = 'PRIMARY'",
+  );
+  const cartPrimaryColumns = cartPrimaryKey.map((index) => index.Column_name);
+  if (
+    cartPrimaryColumns.length !== 3 ||
+    !cartPrimaryColumns.includes("size")
+  ) {
+    await pool.query(
+      "ALTER TABLE cart_items DROP PRIMARY KEY, ADD PRIMARY KEY (user_id, product_id, size)",
+    );
+  }
+  const [orderItemSizeColumn] = await pool.query(
+    "SHOW COLUMNS FROM order_items LIKE 'size'",
+  );
+  if (orderItemSizeColumn.length === 0)
+    await pool.query(
+      "ALTER TABLE order_items ADD COLUMN size VARCHAR(8) NOT NULL DEFAULT ''",
+    );
   await pool.query(
     `CREATE TABLE IF NOT EXISTS order_status_history (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

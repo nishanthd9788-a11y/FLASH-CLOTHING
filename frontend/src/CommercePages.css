@@ -283,8 +283,33 @@
   min-width: 38px;
   padding: 9px 11px;
   border: 1px solid var(--line);
+  background: transparent;
   color: #fff;
+  cursor: pointer;
   text-align: center;
+}
+
+.size-chip.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.08);
+}
+
+.cart-size-select {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cart-size-select select {
+  min-height: 36px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--line);
+  color: #fff;
+  background: var(--navy);
 }
 
 .product-detail-buy-row {
@@ -856,5 +881,222 @@
   .order-success-actions {
     align-items: stretch;
     flex-direction: column;
+  }
+}
+
+.admin-products-page {
+  display: grid;
+  gap: 30px;
+}
+
+.admin-products-heading {
+  margin-bottom: 0;
+}
+
+.admin-product-form {
+  display: grid;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--gold-line);
+  background: linear-gradient(140deg, rgba(0, 207, 255, 0.04), rgba(8, 13, 32, 0.82) 48%);
+}
+
+.admin-form-heading,
+.admin-catalog-toolbar,
+.admin-product-row,
+.admin-product-actions {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-form-heading h2 {
+  margin: 9px 0 0;
+  font: 500 clamp(26px, 4vw, 38px) / 1 var(--display-font);
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-form-grid > label,
+.admin-catalog-toolbar > label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-form-grid input:not([type="checkbox"]),
+.admin-form-grid select,
+.admin-form-grid textarea,
+.admin-catalog-toolbar input,
+.admin-catalog-toolbar select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: #fff;
+  background: rgba(3, 3, 8, 0.72);
+}
+
+.admin-form-grid textarea {
+  resize: vertical;
+}
+
+.admin-description-field,
+.admin-upload-field {
+  grid-column: 1 / -1;
+}
+
+.admin-size-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-size-field legend {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-size-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.admin-size-options label,
+.admin-featured-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-size-options label {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+}
+
+.admin-size-options input,
+.admin-featured-field input {
+  accent-color: var(--gold);
+}
+
+.admin-upload-field input[type="file"] {
+  padding: 11px;
+}
+
+.admin-upload-field img {
+  width: min(220px, 100%);
+  max-height: 280px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.admin-catalog-toolbar {
+  align-items: end;
+}
+
+.admin-catalog-toolbar > label:first-child {
+  flex: 1 1 280px;
+}
+
+.admin-catalog-toolbar > label:last-child {
+  flex: 1 1 230px;
+  max-width: 360px;
+}
+
+.admin-product-list {
+  border-top: 1px solid var(--line);
+}
+
+.admin-product-row {
+  justify-content: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-product-row > img {
+  width: 86px;
+  height: 106px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  background: #10131d;
+}
+
+.admin-product-info {
+  flex: 1 1 auto;
+}
+
+.admin-product-info h3 {
+  margin: 8px 0;
+  font: 500 23px / 1 var(--display-font);
+}
+
+.admin-product-info > p:not(.eyebrow),
+.admin-product-info small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-product-info > p span {
+  padding: 0 5px;
+  color: var(--gold);
+}
+
+.admin-delete-button {
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 112, 112, 0.35);
+  color: #ff9999;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-description-field,
+  .admin-upload-field {
+    grid-column: auto;
+  }
+
+  .admin-catalog-toolbar,
+  .admin-product-row,
+  .admin-product-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-catalog-toolbar > label:last-child {
+    max-width: none;
+  }
+
+  .admin-product-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .admin-product-row > img {
+    width: 76px;
+    height: 96px;
+  }
+
+  .admin-product-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
+const PRODUCT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -10,6 +11,12 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
 
 function money(value) {
   return currencyFormatter.format(Number(value) || 0);
+}
+
+function productImageUrl(imageUrl) {
+  if (typeof imageUrl === "string" && imageUrl.startsWith("/uploads/") && API_URL)
+    return `${API_URL.replace(/\/$/, "")}${imageUrl}`;
+  return imageUrl;
 }
 
 async function readResponse(response) {
@@ -164,6 +171,7 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
   const product = catalogProduct || remoteProduct;
 
   useEffect(() => {
@@ -171,6 +179,7 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
     setRemoteProduct(null);
     setError("");
     setQuantity(1);
+    setSelectedSize("");
     if (catalogProduct) {
       setLoading(false);
       return () => controller.abort();
@@ -218,11 +227,11 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
       <Breadcrumbs items={[{ label: "Shop", to: "/shop" }, { label: product.name }]} />
       <div className="product-detail-layout">
         <div className="product-gallery">
-          <img src={product.imageUrl} alt={product.name} />
+          <img src={productImageUrl(product.imageUrl)} alt={product.name} />
           {Array.isArray(product.gallery) && product.gallery.length > 1 && (
             <div className="product-gallery-thumbs">
               {[product.imageUrl, ...product.gallery].map((image, index) => (
-                <img src={image} alt={`${product.name}, view ${index + 1}`} key={`${image}-${index}`} />
+                <img src={productImageUrl(image)} alt={`${product.name}, view ${index + 1}`} key={`${image}-${index}`} />
               ))}
             </div>
           )}
@@ -236,8 +245,20 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
           </p>
           {sizes.length > 0 && (
             <div className="product-size-options">
-              <span>Available sizes</span>
-              <div>{sizes.map((size) => <span className="size-chip" key={size}>{size}</span>)}</div>
+              <span id="product-size-label">Choose a size</span>
+              <div role="group" aria-labelledby="product-size-label">
+                {PRODUCT_SIZES.filter((size) => sizes.includes(size)).map((size) => (
+                  <button
+                    className={selectedSize === size ? "size-chip selected" : "size-chip"}
+                    key={size}
+                    type="button"
+                    aria-pressed={selectedSize === size}
+                    onClick={() => setSelectedSize(size)}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <p className="product-stock">
@@ -249,7 +270,12 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
               <span>{quantity}</span>
               <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(product.stock || 1, value + 1))}>+</button>
             </div>
-            <button className="primary-button" type="button" disabled={!product.stock} onClick={() => onAdd(product, quantity)}>
+            <button
+              className="primary-button"
+              type="button"
+              disabled={!product.stock || (sizes.length > 0 && !selectedSize)}
+              onClick={() => onAdd(product, quantity, selectedSize)}
+            >
               {product.stock ? "Add to bag" : "Sold out"} <span>↗</span>
             </button>
             <button
@@ -272,7 +298,16 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
   );
 }
 
-export function CartPage({ items, count, total, onUpdateQuantity, onCheckout }) {
+export function CartPage({
+  items,
+  count,
+  total,
+  onUpdateQuantity,
+  onUpdateSize,
+}) {
+  const hasUnselectedSizes = items.some(
+    (item) => item.product.sizes?.length > 0 && !item.size,
+  );
   return (
     <section className="route-page cart-page section-wrap">
       <Breadcrumbs items={[{ label: "Your bag" }]} />
@@ -290,16 +325,32 @@ export function CartPage({ items, count, total, onUpdateQuantity, onCheckout }) 
           <div className="cart-page-items">
             {items.map((item) => (
               <article className="cart-page-item" key={item.productId}>
-                <Link to={`/product/${item.productId}`}><img src={item.product.imageUrl} alt={item.product.name} /></Link>
+                <Link to={`/product/${item.productId}`}><img src={productImageUrl(item.product.imageUrl)} alt={item.product.name} /></Link>
                 <div>
                   <p className="eyebrow">{item.product.category}</p>
                   <h2><Link to={`/product/${item.productId}`}>{item.product.name}</Link></h2>
                   <p>{money(item.product.price)}</p>
+                  {Array.isArray(item.product.sizes) && item.product.sizes.length > 0 && (
+                    <label className="cart-size-select">
+                      Size
+                      <select
+                        value={item.size || ""}
+                        onChange={(event) =>
+                          onUpdateSize(item.productId, item.size || "", event.target.value)
+                        }
+                      >
+                        <option value="">Choose size</option>
+                        {PRODUCT_SIZES.filter((size) => item.product.sizes.includes(size)).map((size) => (
+                          <option key={size} value={size}>{size}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <div className="quantity-control">
-                    <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => onUpdateQuantity(item.productId, item.quantity - 1)}>−</button>
+                    <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => onUpdateQuantity(item.productId, item.size || "", item.quantity - 1)}>−</button>
                     <span>{item.quantity}</span>
-                    <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => onUpdateQuantity(item.productId, item.quantity + 1)}>+</button>
-                    <button className="remove-item" type="button" onClick={() => onUpdateQuantity(item.productId, 0)}>Remove</button>
+                    <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => onUpdateQuantity(item.productId, item.size || "", item.quantity + 1)}>+</button>
+                    <button className="remove-item" type="button" onClick={() => onUpdateQuantity(item.productId, item.size || "", 0)}>Remove</button>
                   </div>
                 </div>
                 <strong>{money(Number(item.product.price) * item.quantity)}</strong>
@@ -310,7 +361,11 @@ export function CartPage({ items, count, total, onUpdateQuantity, onCheckout }) 
             <p className="eyebrow">ORDER SUMMARY</p>
             <h2>Subtotal <strong>{money(total)}</strong></h2>
             <p>Shipping and any applicable taxes are confirmed at checkout.</p>
-            <Link className="primary-button" to="/checkout">Continue to checkout <span>↗</span></Link>
+            {hasUnselectedSizes ? (
+              <p className="form-note">Choose a size for each piece before checkout.</p>
+            ) : (
+              <Link className="primary-button" to="/checkout">Continue to checkout <span>↗</span></Link>
+            )}
             <Link className="text-link" to="/shop">Continue shopping</Link>
           </aside>
         </div>
@@ -472,7 +527,7 @@ export function AccountPage({ user, onSignOut }) {
             {orders.map((order) => (
               <article className="order-card" key={order.id || order._id}>
                 <div><p className="eyebrow">ORDER {order.id || order._id}</p><small>{new Date(order.createdAt).toLocaleDateString()}</small></div>
-                <div>{(order.items || []).map((item) => <p key={`${item.productId}-${item.name}`}>{item.name} × {item.quantity}</p>)}</div>
+                <div>{(order.items || []).map((item) => <p key={`${item.productId}-${item.name}-${item.size || ""}`}>{item.name}{item.size ? ` / ${item.size}` : ""} × {item.quantity}</p>)}</div>
                 <strong>{money(order.total)}</strong>
                 <span className={`order-status order-status-${order.status || "pending"}`}>{order.status || "pending"}</span>
               </article>
@@ -552,8 +607,8 @@ export function CheckoutPage({ user, items, total, onCheckout }) {
           <aside className="checkout-summary">
             <p className="eyebrow">ORDER SUMMARY</p>
             {items.map((item) => (
-              <p className="checkout-summary-line" key={item.productId}>
-                <span>{item.product.name} × {item.quantity}</span><b>{money(Number(item.product.price) * item.quantity)}</b>
+              <p className="checkout-summary-line" key={`${item.productId}-${item.size || ""}`}>
+                <span>{item.product.name}{item.size ? ` / ${item.size}` : ""} × {item.quantity}</span><b>{money(Number(item.product.price) * item.quantity)}</b>
               </p>
             ))}
             <p className="checkout-summary-total"><span>Total</span><strong>{money(total)}</strong></p>

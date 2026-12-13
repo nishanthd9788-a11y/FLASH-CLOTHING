@@ -6,6 +6,7 @@ const itemSchema = new mongoose.Schema(
   {
     productId: { type: mongoose.Schema.Types.ObjectId, required: true },
     name: { type: String, required: true },
+    size: { type: String, default: "" },
     quantity: { type: Number, required: true, min: 1 },
     unitPrice: { type: Number, required: true, min: 0 },
   },
@@ -159,7 +160,7 @@ export class Order {
     const ids = rows.map((row) => row.id);
     const placeholders = ids.map(() => "?").join(", ");
     const [items] = await getMySQLPool().execute(
-      `SELECT order_id AS orderId, product_id AS productId, product_name AS name, quantity, unit_price AS unitPrice FROM order_items WHERE order_id IN (${placeholders}) ORDER BY id`,
+      `SELECT order_id AS orderId, product_id AS productId, product_name AS name, size, quantity, unit_price AS unitPrice FROM order_items WHERE order_id IN (${placeholders}) ORDER BY id`,
       ids,
     );
     const grouped = new Map();
@@ -208,7 +209,7 @@ export class Order {
     );
     if (!rows.length) return null;
     const [items] = await getMySQLPool().execute(
-      "SELECT product_id AS productId, product_name AS name, quantity, unit_price AS unitPrice FROM order_items WHERE order_id = ? ORDER BY id",
+      "SELECT product_id AS productId, product_name AS name, size, quantity, unit_price AS unitPrice FROM order_items WHERE order_id = ? ORDER BY id",
       [id],
     );
     const [history] = await getMySQLPool().execute(
@@ -416,11 +417,12 @@ export class Order {
           throw error;
         }
         await connection.execute(
-          "INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price) VALUES (?, ?, ?, ?, ?)",
+          "INSERT INTO order_items (order_id, product_id, product_name, size, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?)",
           [
             orderResult.insertId,
             item.productId,
             item.name,
+            item.size || "",
             item.quantity,
             item.unitPrice,
           ],
@@ -454,7 +456,7 @@ export class Order {
     );
     if (!orders.length) return null;
     const [items] = await getMySQLPool().execute(
-      "SELECT product_id AS productId, product_name AS name, quantity, unit_price AS unitPrice FROM order_items WHERE order_id = ?",
+      "SELECT product_id AS productId, product_name AS name, size, quantity, unit_price AS unitPrice FROM order_items WHERE order_id = ?",
       [id],
     );
     return {
@@ -479,7 +481,7 @@ export class Order {
     const placeholders = orders.map(() => "?").join(", ");
     const orderIds = orders.map((order) => order.id);
     const [items] = await getMySQLPool().execute(
-      `SELECT order_id AS orderId, product_id AS productId, product_name AS name, quantity, unit_price AS unitPrice FROM order_items WHERE order_id IN (${placeholders})`,
+      `SELECT order_id AS orderId, product_id AS productId, product_name AS name, size, quantity, unit_price AS unitPrice FROM order_items WHERE order_id IN (${placeholders})`,
       orderIds,
     );
     const itemsByOrder = new Map();
@@ -488,6 +490,7 @@ export class Order {
       group.push({
         productId: item.productId,
         name: item.name,
+        size: item.size || "",
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
       });

@@ -1,6 +1,7 @@
 import { CartItem } from "../models/CartItem.js";
 import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
+import { isAvailableProductSize } from "../config/product-categories.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const shippingAddressFields = [
@@ -63,6 +64,7 @@ export async function createOrder(req, res) {
   const items = [];
   for (const entry of input) {
     const productId = String(entry?.productId || "");
+    const size = typeof entry?.size === "string" ? entry.size : "";
     const quantity = Number(entry?.quantity);
     if (
       !productId ||
@@ -78,6 +80,10 @@ export async function createOrder(req, res) {
       return res
         .status(404)
         .json({ message: "An item in your bag no longer exists." });
+    if (!isAvailableProductSize(product, size))
+      return res.status(400).json({
+        message: `Choose an available size for ${product.name}.`,
+      });
     if (quantity > product.stock)
       return res.status(409).json({
         message: `Only ${product.stock} ${product.name} item(s) are available.`,
@@ -85,6 +91,7 @@ export async function createOrder(req, res) {
     items.push({
       productId,
       name: product.name,
+      size,
       quantity,
       unitPrice: product.price,
     });
@@ -102,7 +109,7 @@ export async function createOrder(req, res) {
   const userId = String(req.user.id || req.user._id);
   const cart = await CartItem.list(userId);
   await Promise.all(
-    cart.map((item) => CartItem.remove(userId, item.productId)),
+    cart.map((item) => CartItem.remove(userId, item.productId, item.size)),
   );
   return res
     .status(201)

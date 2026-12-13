@@ -1,6 +1,6 @@
 # FLASH CLOTHING
 
-A responsive React/Vite storefront and Express REST API for men's aesthetic clothing. The storefront keeps the original FLASH CLOTHING black-and-purple identity and reuses the image assets provided in the workspace.
+A responsive React/Vite storefront and Express REST API for FLASH CLOTHING apparel. The active catalog is limited to T-Shirts, Full Sleeve T-Shirts, Half Sleeve T-Shirts, Jerseys, and Jackets.
 
 ## Project layout
 
@@ -11,12 +11,12 @@ flash-clothing/
 │   ├── package.json
 │   ├── vite.config.js
 │   ├── public/images/       # Supplied local image assets
-│   └── src/                 # React app and styles
+│   └── src/                 # React storefront, admin product screen, and styles
 ├── backend/
 │   ├── database.sql
 │   ├── .env.example
 │   └── src/
-│       ├── config/          # MySQL and MongoDB connections
+│       ├── config/          # Database connections and catalog rules
 │       ├── controllers/
 │       ├── middleware/
 │       ├── models/
@@ -71,7 +71,7 @@ The storefront does not include an administrator dashboard; administrator functi
 npm run provision:admin
 ```
 
-The script bcrypt-hashes the password and creates or promotes that account to the administrator role. If the account already exists, provisioning resets its password and revokes its existing sessions. Keep the environment file private and rotate this initial password after the first sign-in. Admin login uses the existing rate-limited authentication endpoint; all `/api/admin` routes additionally enforce the administrator role on the server.
+The script bcrypt-hashes the password and creates or promotes that account to the administrator role. If the account already exists, provisioning resets its password and revokes its existing sessions. Keep the environment file private and rotate this initial password after the first sign-in. Admin login uses the existing rate-limited authentication endpoint; all `/api/admin` routes enforce the administrator role on the server. After signing in as an administrator, manage products at `/admin/products`.
 
 Run the API from the project root with `npm run dev:backend` (or `npm run start:backend`). It listens on the `PORT` in `backend/.env`, defaulting to `5000`. Check `http://localhost:5000/api/health` (replace the port if configured differently). The HTTP server starts even if the database is offline: health reports HTTP 503 with `status: "degraded"`, and database-backed routes return HTTP 503 with an explicit error. The backend logs the database connection failure; it does not substitute mock catalog or account data. Start the configured database and restart the API to restore database-backed requests.
 
@@ -85,7 +85,7 @@ npm run dev:frontend
 
 Open the Vite URL shown in the terminal (usually `http://localhost:5173`). Vite resolves `App.css` from the frontend folder even when launched from the repository root, and derives its `/api` proxy target from `backend/.env`'s `PORT`. To override the target, set `VITE_API_PROXY_TARGET=http://127.0.0.1:<port>` in `frontend/.env.local`; restart Vite after changing environment variables. Leave `VITE_API_URL` unset for same-origin proxying.
 
-The storefront uses client-side routes for `/`, `/shop`, `/new-arrivals`, `/collections`, the collection categories, `/product/:id`, `/wishlist`, `/cart`, `/about`, `/contact`, `/login`, `/register`, `/account`, `/checkout`, and `/order-success`. Vite and its preview server serve the SPA fallback for direct route access. Production hosting must also rewrite these paths to `frontend/index.html`.
+The storefront uses client-side routes for `/`, `/shop`, `/new-arrivals`, `/collections`, `/collections/t-shirts`, `/collections/full-sleeve`, `/collections/half-sleeve`, `/collections/jerseys`, `/collections/jackets`, `/product/:id`, `/wishlist`, `/cart`, `/about`, `/contact`, `/login`, `/register`, `/account`, `/checkout`, `/order-success`, and `/admin/products`. Vite and its preview server serve the SPA fallback for direct route access. Production hosting must also rewrite these paths to `frontend/index.html`.
 
 Create a production frontend build from the project root with `npm run build:frontend`.
 
@@ -97,9 +97,9 @@ MySQL is the default and uses `backend/database.sql`. To choose MongoDB instead,
 
 The backend supports authenticated order creation and history through `/api/orders`, and optional Razorpay test payments. To enable test payments, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `backend/.env`, then restart the API. The API verifies the checkout signature and captured payment before changing payment status to `paid`; card details are handled by Razorpay and are never stored by this app.
 
-The storefront loads products from the backend API, keeps guest carts in the browser, and syncs signed-in carts with the server using HttpOnly cookie sessions. Checkout creates a pending backend order and requires Razorpay test credentials to complete payment. Administrator order, product, and customer operations are available through the protected API; this project does not ship a web admin dashboard.
+The storefront loads only the five permitted apparel categories from the backend API, keeps guest carts in the browser, and syncs signed-in carts with the server using HttpOnly cookie sessions. Size choices are retained in carts and orders. Checkout creates a pending backend order and requires Razorpay test credentials to complete payment. The protected admin screen supports product creation, editing, removal, category/size selection, stock and price updates, and product-image uploads.
 
-Checkout delivery details are stored with each order. MySQL adds the nullable `shipping_address` JSON column on startup for existing databases; MongoDB adds the field through its order schema. Existing order creation requests without delivery details remain supported.
+Checkout delivery details are stored with each order. MySQL adds the nullable `shipping_address` JSON column on startup for existing databases; MongoDB adds the field through its order schema. Product schema updates preserve existing rows and customer/order records; products outside the active apparel categories are excluded from storefront, cart, and admin product listings rather than bulk-deleted. MySQL also migrates the category column to a string type and adds size fields to products, carts, and order items.
 
 ## API overview
 
@@ -127,6 +127,7 @@ Checkout delivery details are stored with each order. MySQL adds the nullable `s
 | GET    | `/api/admin/orders/:orderId`          | Admin     | Order detail and recorded status history |
 | PATCH  | `/api/admin/orders/:orderId/status`   | Admin     | Update validated fulfillment status |
 | GET    | `/api/admin/products`                 | Admin     | List catalog items              |
+| POST   | `/api/admin/products/images`          | Admin     | Upload a JPEG, PNG, or WebP product image |
 | POST/PATCH/DELETE | `/api/admin/products...`   | Admin     | Create, update, and remove products |
 | GET    | `/api/admin/customers`                | Admin     | Paginated customer records      |
 
@@ -136,14 +137,14 @@ Keep the frontend and API on the same site with the default `SESSION_COOKIE_SAME
 
 For either database provider, use `npm run provision:admin` rather than manually editing the role. Existing order records are migrated to a separate fulfillment status with an initial status-history entry when the API connects. Payment status remains independent of fulfillment status; revenue and best-seller totals include paid, non-cancelled orders only.
 
-The current checkout does not collect shipping addresses, discounts, or separate shipping charges. Payment card details are handled by Razorpay and are never exposed to the app.
+Payment card details are handled by Razorpay and are never exposed to the app.
 
 ## Images
 
-The supplied images are copied to `frontend/public/images/`. Product records use absolute `/images/...` URLs. Put any new image in that folder and reference it with its filename, for example `/images/new-product.jpg`. The supplied source image `feature-fashion-02.jpg` was missing, so the sample catalog does not refer to it.
+The supplied images are copied to `frontend/public/images/`. Product records can use `/images/...` URLs, and administrator uploads are stored under `backend/uploads/products/` and served through `/uploads/...`. Uploads are restricted to valid JPEG, PNG, and WebP files up to 5 MB.
 
 ## Notes
 
 - Initial account provisioning hashes passwords with bcrypt. Authentication uses short-lived, revocable signed JWT sessions.
 - Input is validated in API controllers; SQL queries use parameters; CORS and unsafe request origins are restricted to `FRONTEND_ORIGIN`; Helmet and authentication rate limits are enabled.
-- This starter does not include shipping addresses, tax calculation, password reset, email delivery, or production payment credentials. Configure those before a real launch. Replace the footer's social-platform links with the official brand profiles before launch.
+- This starter does not include tax calculation, password reset, email delivery, or production payment credentials. Configure those before a real launch. Replace the footer's social-platform links with the official brand profiles before launch.

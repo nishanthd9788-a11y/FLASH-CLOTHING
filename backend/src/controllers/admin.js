@@ -1,6 +1,7 @@
 import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
 import { User } from "../models/User.js";
+import { PRODUCT_CATEGORIES } from "../config/product-categories.js";
 
 const fulfillmentStatuses = new Set([
   "pending",
@@ -124,6 +125,8 @@ export async function listAdminProducts(req, res) {
     typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
   const category =
     typeof req.query.category === "string" ? req.query.category : "";
+  if (category && !PRODUCT_CATEGORIES.includes(category))
+    return res.status(400).json({ message: "Choose a valid product category." });
   const products = await Product.list({ search, category });
   return res.json({ data: products });
 }

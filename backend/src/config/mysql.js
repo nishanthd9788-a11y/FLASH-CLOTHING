@@ -30,6 +30,14 @@ export async function connectMySQL() {
       "ALTER TABLE orders ADD COLUMN fulfillment_status ENUM('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled') NOT NULL DEFAULT 'pending', ADD KEY idx_orders_fulfillment_created (fulfillment_status, created_at)",
     );
   }
+  const [shippingAddressColumn] = await pool.query(
+    "SHOW COLUMNS FROM orders LIKE 'shipping_address'",
+  );
+  if (shippingAddressColumn.length === 0) {
+    await pool.query(
+      "ALTER TABLE orders ADD COLUMN shipping_address JSON NULL",
+    );
+  }
   await pool.query(
     `CREATE TABLE IF NOT EXISTS order_status_history (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

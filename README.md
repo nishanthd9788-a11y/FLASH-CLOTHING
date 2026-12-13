@@ -58,10 +58,9 @@ Set `INITIAL_ACCOUNT_PASSWORD` in this ignored `.env` file to the password for t
 The script hashes the password with bcrypt before storing it. Re-running it resets that account's password and revokes its active sessions. Account registration is also available through the storefront. The API requires a valid `JWT_SECRET`; the initial-account email and password are only used by the optional provisioning script. MySQL's `auth_version` column is added automatically on startup for existing databases; new databases include it in `database.sql`.
 
 ```powershell
-Set-Location .\backend
 npm install
-npm run provision:initial-account
-npm run dev
+npm run provision:initial-account --workspace=flash-clothing-backend
+npm run dev:backend
 ```
 
 ### Provision the administrator
@@ -86,7 +85,9 @@ npm run dev:frontend
 
 Open the Vite URL shown in the terminal (usually `http://localhost:5173`). Vite resolves `App.css` from the frontend folder even when launched from the repository root, and derives its `/api` proxy target from `backend/.env`'s `PORT`. To override the target, set `VITE_API_PROXY_TARGET=http://127.0.0.1:<port>` in `frontend/.env.local`; restart Vite after changing environment variables. Leave `VITE_API_URL` unset for same-origin proxying.
 
-Create a production frontend build with `npm run build` from `frontend/`.
+The storefront uses client-side routes for `/`, `/shop`, `/new-arrivals`, `/collections`, the collection categories, `/product/:id`, `/wishlist`, `/cart`, `/about`, `/contact`, `/login`, `/register`, `/account`, `/checkout`, and `/order-success`. Vite and its preview server serve the SPA fallback for direct route access. Production hosting must also rewrite these paths to `frontend/index.html`.
+
+Create a production frontend build from the project root with `npm run build:frontend`.
 
 ## Database selection
 
@@ -97,6 +98,8 @@ MySQL is the default and uses `backend/database.sql`. To choose MongoDB instead,
 The backend supports authenticated order creation and history through `/api/orders`, and optional Razorpay test payments. To enable test payments, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `backend/.env`, then restart the API. The API verifies the checkout signature and captured payment before changing payment status to `paid`; card details are handled by Razorpay and are never stored by this app.
 
 The storefront loads products from the backend API, keeps guest carts in the browser, and syncs signed-in carts with the server using HttpOnly cookie sessions. Checkout creates a pending backend order and requires Razorpay test credentials to complete payment. Administrator order, product, and customer operations are available through the protected API; this project does not ship a web admin dashboard.
+
+Checkout delivery details are stored with each order. MySQL adds the nullable `shipping_address` JSON column on startup for existing databases; MongoDB adds the field through its order schema. Existing order creation requests without delivery details remain supported.
 
 ## API overview
 

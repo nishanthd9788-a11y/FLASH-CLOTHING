@@ -2,6 +2,51 @@ import { CartItem } from "../models/CartItem.js";
 import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const shippingAddressFields = [
+  "name",
+  "email",
+  "phone",
+  "address",
+  "city",
+  "region",
+  "postalCode",
+  "country",
+];
+const shippingAddressLimits = {
+  name: 100,
+  email: 254,
+  phone: 24,
+  address: 240,
+  city: 100,
+  region: 100,
+  postalCode: 20,
+  country: 100,
+};
+
+export function validateShippingAddress(value) {
+  if (value === undefined) return { data: null };
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return { error: "Delivery details must be an object." };
+
+  const data = {};
+  for (const field of shippingAddressFields) {
+    const text = value[field];
+    if (typeof text !== "string" || !text.trim())
+      return { error: `A delivery ${field} is required.` };
+    if (text.trim().length > shippingAddressLimits[field])
+      return { error: `The delivery ${field} is too long.` };
+    data[field] = text.trim();
+  }
+  if (data.name.length < 2)
+    return { error: "The delivery name must be at least 2 characters." };
+  if (!emailPattern.test(data.email))
+    return { error: "Enter a valid delivery email address." };
+  if (!/^[+()\d\s.-]{7,24}$/.test(data.phone))
+    return { error: "Enter a valid delivery phone number." };
+  return { data };
+}
+
 export async function createOrder(req, res) {
   const body =
     req.body && typeof req.body === "object" && !Array.isArray(req.body)
@@ -12,6 +57,9 @@ export async function createOrder(req, res) {
     return res
       .status(400)
       .json({ message: "Provide between 1 and 50 order items." });
+  const shippingAddress = validateShippingAddress(body.shippingAddress);
+  if (shippingAddress.error)
+    return res.status(400).json({ message: shippingAddress.error });
   const items = [];
   for (const entry of input) {
     const productId = String(entry?.productId || "");
@@ -49,6 +97,7 @@ export async function createOrder(req, res) {
     String(req.user.id || req.user._id),
     items,
     total,
+    shippingAddress.data,
   );
   const userId = String(req.user.id || req.user._id);
   const cart = await CartItem.list(userId);

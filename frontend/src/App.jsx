@@ -1,4 +1,24 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Link,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import {
+  AboutPage,
+  AccountPage,
+  AuthPage,
+  CartPage,
+  CheckoutPage,
+  CollectionsPage,
+  ContactPage,
+  NotFoundPage,
+  OrderSuccessPage,
+  ProductDetailsPage,
+  ProductListingPage,
+} from "./CommercePages.jsx";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 const categoryFilters = [
@@ -59,22 +79,53 @@ const categoryCards = [
     name: "Aesthetic T-Shirts",
     image: "category-tshirts.jpg",
     filter: "Aesthetic T-Shirts",
+    to: "/collections/t-shirts",
   },
   {
     name: "Oversized T-Shirts",
     image: "feature-fashion-03.jpg",
     filter: "Oversized T-Shirts",
+    to: "/collections/t-shirts",
   },
   {
     name: "Jackets",
     image: "category-jackets-aesthetic.jpg",
     filter: "Jackets",
+    to: "/collections/jackets",
   },
-  { name: "Pants", image: "category-pants-aesthetic.jpg", filter: "Pants" },
+  {
+    name: "Pants",
+    image: "category-pants-aesthetic.jpg",
+    filter: "Pants",
+    to: "/collections/pants",
+  },
   {
     name: "Accessories",
     image: "category-accessories.jpg",
     filter: "Accessories",
+    to: "/collections",
+  },
+];
+const collectionLinks = [
+  {
+    name: "Aesthetic T-Shirts",
+    image: "/images/category-tshirts-aesthetic.jpg",
+    to: "/collections/t-shirts",
+  },
+  {
+    name: "Full Sleeve",
+    image: "/images/feature-fashion-04.jpg",
+    to: "/collections/full-sleeve",
+  },
+  {
+    name: "Jackets",
+    image: "/images/category-jackets-aesthetic.jpg",
+    to: "/collections/jackets",
+  },
+  {
+    name: "Pants",
+    image: "/images/category-pants-aesthetic.jpg",
+    to: "/collections/pants",
   },
 ];
 const heroImage = "/images/feature-fashion-05.jpg";
@@ -178,23 +229,23 @@ const HeroSection = memo(function HeroSection() {
           A sharper point of view. Everyday pieces, designed to feel like you.
         </p>
         <div className="hero-actions">
-          <a className="primary-button" href="#shop">
+          <Link className="primary-button" to="/shop">
             Explore the collection <span>↗</span>
-          </a>
-          <a className="hero-text-link" href="#about">
+          </Link>
+          <Link className="hero-text-link" to="/about">
             Discover our story <span>↗</span>
-          </a>
+          </Link>
         </div>
         <p className="hero-note"><span>01</span> A considered wardrobe for the unapologetic.</p>
       </div>
       <div className="hero-product-note">
         <span className="hero-product-line" />
         <p>THE EVERYDAY EDIT <b>001—026</b></p>
-        <a href="#new-arrivals" aria-label="Explore the latest arrivals">↘</a>
+        <Link to="/new-arrivals" aria-label="Explore the latest arrivals">↘</Link>
       </div>
-      <a className="hero-scroll" href="#collections" aria-label="Scroll to collections">
+      <Link className="hero-scroll" to="/collections" aria-label="Explore collections">
         SCROLL TO EXPLORE <span>↓</span>
-      </a>
+      </Link>
     </section>
   );
 });
@@ -311,11 +362,14 @@ const ProductCard = memo(function ProductCard({
 });
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [productError, setProductError] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState("newest");
   const [cart, setCart] = useState(() => readStored("flash-cart", []));
   const [wishlist, setWishlist] = useState(() =>
     readStored("flash-wishlist", []),
@@ -323,18 +377,39 @@ function App() {
   const [showWishlist, setShowWishlist] = useState(false);
   const [user, setUser] = useState(() => readStored("flash-user", null));
   const [cartOpen, setCartOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState("login");
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const latestProductRequest = useRef(0);
   const cartRef = useRef(cart);
-  const searchInputRef = useRef(null);
   const arrivalRailRef = useRef(null);
+  const sessionCheckStarted = useRef(false);
   cartRef.current = cart;
+
+  const routeCategory = {
+    "/collections/t-shirts": "Aesthetic T-Shirts",
+    "/collections/full-sleeve": "Full Sleeve T-Shirts",
+    "/collections/jackets": "Jackets",
+    "/collections/pants": "Pants",
+  }[location.pathname] || "All";
+  const needsProductData =
+    location.pathname === "/" ||
+    location.pathname === "/shop" ||
+    location.pathname === "/new-arrivals" ||
+    location.pathname === "/wishlist" ||
+    location.pathname === "/cart" ||
+    location.pathname === "/checkout" ||
+    location.pathname.startsWith("/collections/");
+
+  useEffect(() => {
+    setCategory(routeCategory);
+    setShowWishlist(location.pathname === "/wishlist");
+    setMenuOpen(false);
+    if (location.pathname !== "/")
+      setActiveSection("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [location.pathname, routeCategory]);
 
   const fetchProducts = useCallback(async () => {
     const requestId = ++latestProductRequest.current;
@@ -363,10 +438,15 @@ function App() {
   }, [query, category]);
 
   useEffect(() => {
+    if (!needsProductData) {
+      setLoading(false);
+      setProductError("");
+      return undefined;
+    }
     const delay = query.trim() ? 300 : 0;
     const timeout = window.setTimeout(fetchProducts, delay);
     return () => window.clearTimeout(timeout);
-  }, [fetchProducts, query]);
+  }, [fetchProducts, location.pathname, needsProductData, query]);
   useEffect(() => {
     localStorage.setItem("flash-cart", JSON.stringify(cart));
   }, [cart]);
@@ -380,6 +460,7 @@ function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   useEffect(() => {
+    if (location.pathname !== "/") return undefined;
     const sectionIds = [
       "home",
       "shop",
@@ -403,7 +484,7 @@ function App() {
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [location.pathname]);
   useEffect(() => {
     const elements = document.querySelectorAll("[data-reveal]");
     if (!("IntersectionObserver" in window)) {
@@ -423,7 +504,7 @@ function App() {
     );
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [products, category, showWishlist]);
+  }, [location.pathname, products, category, showWishlist]);
   useEffect(() => {
     const image = document.querySelector(".editorial-image");
     if (!image || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -448,30 +529,31 @@ function App() {
       window.removeEventListener("resize", updateParallax);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [location.pathname]);
   useEffect(() => {
-    let active = true;
+    if (!user && !["/account", "/checkout"].includes(location.pathname))
+      return undefined;
+    if (sessionCheckStarted.current) return undefined;
+    sessionCheckStarted.current = true;
     localStorage.removeItem("flash-token");
     fetch(`${API_URL}/api/auth/me`, { credentials: "include" })
       .then(async (response) => {
         if (response.status === 401) {
           localStorage.removeItem("flash-user");
-          if (active) setUser(null);
+          setUser(null);
           return;
         }
         const body = await readApiResponse(response);
         if (!response.ok)
           throw new Error(body.message || "Could not verify your account.");
         localStorage.setItem("flash-user", JSON.stringify(body.data.user));
-        if (active) setUser(body.data.user);
+        setUser(body.data.user);
       })
       .catch((error) => {
-        if (active) console.error("Could not verify the account session.", error);
+        console.error("Could not verify the account session.", error);
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    return undefined;
+  }, [location.pathname, user]);
 
   const productsById = useMemo(
     () => new Map(products.map((product) => [String(product.id), product])),
@@ -498,6 +580,10 @@ function App() {
     [products],
   );
   const newArrivals = useMemo(() => products.slice(0, 8), [products]);
+  const wishlistProducts = useMemo(
+    () => products.filter((product) => wishlist.includes(String(product.id))),
+    [products, wishlist],
+  );
   const customerReviews = useMemo(
     () =>
       products
@@ -525,7 +611,6 @@ function App() {
       return matchesCategory && matchesWishlist;
     });
   }, [products, category, showWishlist, wishlist]);
-
   const toggleWishlist = useCallback((product) => {
     const productId = String(product.id);
     setWishlist((current) =>
@@ -534,18 +619,22 @@ function App() {
         : [...current, productId],
     );
   }, []);
+  function changeCategory(value) {
+    setCategory(value);
+    setShowWishlist(false);
+    if (location.pathname.startsWith("/collections/"))
+      navigate("/shop");
+  }
 
   function focusSearch() {
     setMenuOpen(false);
     setShowWishlist(false);
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-    window.setTimeout(() => searchInputRef.current?.focus(), 350);
-  }
-
-  function handleBuyNow(product) {
-    addToCart(product);
-    setSelectedProduct(null);
-    setCartOpen(true);
+    setCategory("All");
+    navigate("/shop");
+    window.setTimeout(
+      () => document.querySelector(".route-search input")?.focus(),
+      350,
+    );
   }
 
   function handleNewsletter(event) {
@@ -559,8 +648,8 @@ function App() {
   }
 
   const addToCart = useCallback(
-    (product) => {
-      if (product.stock < 1) {
+    (product, amount = 1) => {
+      if (product.stock < amount) {
         setNotice("This piece is currently sold out.");
         return;
       }
@@ -568,8 +657,8 @@ function App() {
         (item) => String(item.productId) === String(product.id),
       );
       const quantity = existing
-        ? Math.min(existing.quantity + 1, product.stock ?? 99)
-        : 1;
+        ? Math.min(existing.quantity + amount, product.stock ?? 99)
+        : amount;
       setCart((current) => {
         const currentItem = current.find(
           (item) => String(item.productId) === String(product.id),
@@ -580,7 +669,7 @@ function App() {
               ? { ...item, quantity }
               : item,
           );
-        return [...current, { productId: product.id, quantity: 1, product }];
+        return [...current, { productId: product.id, quantity, product }];
       });
       if (user) {
         fetch(`${API_URL}/api/cart/items`, {
@@ -606,8 +695,29 @@ function App() {
     },
     [user],
   );
+  const renderProductCard = useCallback(
+    (product, index) => (
+      <ProductCard
+        key={product.id}
+        product={product}
+        index={index}
+        onSelect={(item) => navigate(`/product/${item.id}`)}
+        onAdd={addToCart}
+        isWished={wishlist.includes(String(product.id))}
+        onToggleWishlist={toggleWishlist}
+      />
+    ),
+    [addToCart, navigate, toggleWishlist, wishlist],
+  );
 
   function updateQuantity(productId, quantity) {
+    const item = cartRef.current.find(
+      (entry) => String(entry.productId) === String(productId),
+    );
+    if (quantity > (item?.product?.stock ?? Number.MAX_SAFE_INTEGER)) {
+      setNotice("That quantity exceeds the available stock.");
+      return;
+    }
     setCart((current) =>
       quantity < 1
         ? current.filter((item) => String(item.productId) !== String(productId))
@@ -683,6 +793,7 @@ function App() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
+    const authMode = location.pathname === "/register" ? "register" : "login";
     try {
       const response = await fetch(`${API_URL}/api/auth/${authMode}`, {
         method: "POST",
@@ -696,23 +807,28 @@ function App() {
       localStorage.setItem("flash-user", JSON.stringify(body.data.user));
       setUser(body.data.user);
       await syncServerCart();
-      setAuthOpen(false);
       setNotice(
         `Welcome${body.data.user.name ? `, ${body.data.user.name}` : ""}!`,
+      );
+      const destination =
+        location.state?.from?.pathname ||
+        location.state?.from ||
+        "/account";
+      navigate(
+        typeof destination === "string" ? destination : "/account",
+        { replace: true },
       );
     } catch (error) {
       setNotice(error.message);
     }
   }
 
-  async function handleCheckout() {
+  async function handleCheckout(shippingAddress) {
     if (!user) {
-      setAuthMode("login");
-      setAuthOpen(true);
-      setNotice("Sign in or create an account before checkout.");
-      return;
+      navigate("/login", { state: { from: "/checkout" } });
+      throw new Error("Sign in or create an account before checkout.");
     }
-    if (!cartItems.length) return;
+    if (!cartItems.length) throw new Error("Your bag is empty.");
     setNotice("Creating your order...");
     try {
       const response = await fetch(`${API_URL}/api/orders`, {
@@ -726,6 +842,7 @@ function App() {
             productId,
             quantity,
           })),
+          shippingAddress,
         }),
       });
       const body = await readApiResponse(response);
@@ -781,6 +898,10 @@ function App() {
             setCart([]);
             setCartOpen(false);
             setNotice(`Order ${body.data.id} paid successfully. Thank you!`);
+            navigate("/order-success", {
+              state: { orderId: body.data.id },
+              replace: true,
+            });
           } catch (error) {
             setNotice(error.message);
           }
@@ -802,6 +923,7 @@ function App() {
       checkout.open();
     } catch (error) {
       setNotice(error.message);
+      throw error;
     }
   }
 
@@ -817,23 +939,24 @@ function App() {
       }
     } catch (error) {
       setNotice(error.message || "Could not sign out.");
-      return;
+      return false;
     }
     localStorage.removeItem("flash-user");
     setUser(null);
     setNotice("You have signed out.");
+    return true;
   }
 
   return (
     <>
       <header className={`site-header ${isScrolled ? "is-scrolled" : ""}`}>
-        <a className="brand" href="#home" aria-label="FLASH CLOTHING home">
+        <Link className="brand" to="/" aria-label="FLASH CLOTHING home">
           <Bolt className="brand-bolt" />
           <span>
             <b>FLASH</b>
             <small>CLOTHING</small>
           </span>
-        </a>
+        </Link>
         <button
           className="mobile-toggle"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -848,11 +971,12 @@ function App() {
           className={menuOpen ? "main-nav open" : "main-nav"}
           aria-label="Main navigation"
         >
-          <a className={activeSection === "home" ? "active" : ""} onClick={() => setMenuOpen(false)} href="#home">Home</a>
-          <a className={activeSection === "collections" ? "active" : ""} onClick={() => setMenuOpen(false)} href="#collections">The edit</a>
-          <a className={activeSection === "new-arrivals" ? "active" : ""} onClick={() => setMenuOpen(false)} href="#new-arrivals">New arrivals</a>
-          <a className={activeSection === "shop" ? "active" : ""} onClick={() => setMenuOpen(false)} href="#shop">Shop</a>
-          <a className={activeSection === "about" ? "active" : ""} onClick={() => setMenuOpen(false)} href="#about">Our story</a>
+          <Link className={location.pathname === "/" && activeSection === "home" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/">Home</Link>
+          <Link className={location.pathname === "/shop" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/shop">Shop</Link>
+          <Link className={location.pathname === "/new-arrivals" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/new-arrivals">New arrivals</Link>
+          <Link className={location.pathname.startsWith("/collections") ? "active" : ""} onClick={() => setMenuOpen(false)} to="/collections">Collections</Link>
+          <Link className={location.pathname === "/about" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/about">About</Link>
+          <Link className={location.pathname === "/contact" ? "active" : ""} onClick={() => setMenuOpen(false)} to="/contact">Contact</Link>
         </nav>
         <div className="header-actions">
           <button className="icon-button" onClick={focusSearch} aria-label="Search products">
@@ -860,28 +984,20 @@ function App() {
           </button>
           <button
             className={`icon-button wishlist-nav ${showWishlist ? "is-active" : ""}`}
-            onClick={() => {
-              setShowWishlist((current) => !current);
-              setCategory("All");
-              document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-            }}
+            onClick={() => navigate("/wishlist")}
             aria-label={`Wishlist, ${wishlist.length} saved items`}
-            aria-pressed={showWishlist}
+            aria-pressed={location.pathname === "/wishlist"}
           >
             <HeartIcon />
             {wishlist.length > 0 && <b>{wishlist.length}</b>}
           </button>
-          <button
-            className="icon-button account-button"
-            onClick={() => (user ? signOut() : setAuthOpen(true))}
-            aria-label={user ? "Sign out" : "Sign in"}
-          >
+          <Link className="icon-button account-button" to={user ? "/account" : "/login"} aria-label={user ? "Account" : "Sign in"}>
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
             </svg>
-            <span>{user ? "Sign out" : "Account"}</span>
-          </button>
+            <span>{user ? "Account" : "Sign in"}</span>
+          </Link>
           <button
             className="icon-button bag-button"
             onClick={() => setCartOpen(true)}
@@ -897,7 +1013,8 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <Routes>
+      <Route path="/" element={<main>
         <HeroSection />
 
         <section className="collection-feature section-wrap" id="collections" data-reveal>
@@ -930,9 +1047,9 @@ function App() {
                 Quiet essentials with a point of view. Build a wardrobe that
                 works hard, wears easy, and never needs an introduction.
               </p>
-              <a className="outline-button" href="#shop">
+              <Link className="outline-button" to="/collections">
                 Explore the edit <span>↗</span>
-              </a>
+              </Link>
               <div className="collection-edition"><Bolt /> FLASH / 01 <span>EST. FOR EVERY DAY</span></div>
             </div>
           </div>
@@ -952,7 +1069,7 @@ function App() {
           <div className="editorial-copy">
             <p className="eyebrow">02 / BEYOND THE ORDINARY</p>
             <h2>Wear what<br /><em>moves you.</em></h2>
-            <a className="editorial-link" href="#about">A note on the FLASH point of view <span>↗</span></a>
+            <Link className="editorial-link" to="/about">A note on the FLASH point of view <span>↗</span></Link>
           </div>
           <span className="editorial-side-note">AESTHETIC / AUTHENTIC / ALWAYS YOURS</span>
         </section>
@@ -964,7 +1081,7 @@ function App() {
               <h2>New <em>perspective.</em></h2>
             </div>
             <div className="arrivals-controls">
-              <a className="text-link" href="#shop">Shop all <span>↗</span></a>
+              <Link className="text-link" to="/new-arrivals">Shop all <span>↗</span></Link>
               <button
                 className="round-control"
                 onClick={() => arrivalRailRef.current?.scrollBy({ left: -360, behavior: "smooth" })}
@@ -986,7 +1103,7 @@ function App() {
                   key={product.id}
                   product={product}
                   index={index}
-                  onSelect={setSelectedProduct}
+                  onSelect={(item) => navigate(`/product/${item.id}`)}
                   onAdd={addToCart}
                   isWished={wishlist.includes(String(product.id))}
                   onToggleWishlist={toggleWishlist}
@@ -1004,23 +1121,19 @@ function App() {
           <div className="category-intro">
             <p className="eyebrow">04 / FIND YOUR FREQUENCY</p>
             <h2>Choose your<br /><em>own direction.</em></h2>
-            <a className="text-link" href="#shop">Browse every piece <span>↗</span></a>
+            <Link className="text-link" to="/shop">Browse every piece <span>↗</span></Link>
           </div>
           <div className="category-grid">
-            {categoryCards.map(({ name, image, filter }, index) => (
-              <button
+            {categoryCards.map(({ name, image, to }, index) => (
+              <Link
                 className={`category-card category-card-${index + 1}`}
                 key={name}
-                onClick={() => {
-                  setCategory(filter);
-                  setShowWishlist(false);
-                  document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-                }}
+                to={to}
               >
                 <img src={`/images/${image}`} alt="" loading="lazy" />
                 <span className="category-number">{String(index + 1).padStart(2, "0")}</span>
                 <span className="category-name">{name}<b>↗</b></span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -1035,7 +1148,7 @@ function App() {
               Thoughtful fits, uncomplicated comfort, and the freedom to show up
               exactly as you are.
             </p>
-            <a className="outline-button" href="#shop">Find your fit <span>↗</span></a>
+            <Link className="outline-button" to="/shop">Find your fit <span>↗</span></Link>
           </div>
           <div className="story-image">
             <img src="/images/category-accessories.jpg" alt="Minimal sunglasses chosen as part of the FLASH everyday edit" loading="lazy" />
@@ -1050,7 +1163,7 @@ function App() {
               <p className="eyebrow">06 / THE FLASH SELECTION</p>
               <h2>Pieces with <em>presence.</em></h2>
             </div>
-            <a className="text-link" href="#shop">View the full collection <span>↗</span></a>
+            <Link className="text-link" to="/shop">View the full collection <span>↗</span></Link>
           </div>
           {!loading && !productError && featured.length > 0 && (
             <div className="featured-grid">
@@ -1058,90 +1171,7 @@ function App() {
                 <FeaturedProductCard
                   key={product.id}
                   product={product}
-                  onSelect={setSelectedProduct}
-                  onAdd={addToCart}
-                  isWished={wishlist.includes(String(product.id))}
-                  onToggleWishlist={toggleWishlist}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="shop-section section-wrap" id="shop" data-reveal>
-          <div className="section-heading shop-heading">
-            <div>
-              <p className="eyebrow">{showWishlist ? "YOUR SAVED EDIT" : "THE LATEST DROP"}</p>
-              <h2>
-                {showWishlist ? <>Your <em>wishlist</em></> : <>New <em>arrivals</em></>}
-              </h2>
-            </div>
-            <span className="product-count">{visibleProducts.length} PIECES</span>
-          </div>
-          <div className="shop-tools">
-            <div
-              className="category-filters"
-              aria-label="Filter products by category"
-            >
-              {categoryFilters.map((item) => (
-                <button
-                  key={item.value}
-                  className={
-                    category === item.value ? "filter-chip active" : "filter-chip"
-                  }
-                  onClick={() => {
-                    setCategory(item.value);
-                    setShowWishlist(false);
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <label className="search-box">
-              <svg viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-4-4" />
-              </svg>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                ref={searchInputRef}
-                id="product-search"
-                placeholder="Search pieces..."
-                aria-label="Search products"
-              />
-            </label>
-          </div>
-          {loading ? (
-            <div className="state-message" role="status">
-              <span className="loader"><Bolt /></span> Curating the collection...
-            </div>
-          ) : productError ? (
-            <div className="state-message error-state" role="alert">
-              {productError}
-              <button className="text-link" onClick={fetchProducts}>
-                Try again ↻
-              </button>
-              <small>
-                Make sure the backend is running and the database has been
-                initialized.
-              </small>
-            </div>
-          ) : visibleProducts.length === 0 ? (
-            <div className="state-message">
-              {showWishlist
-                ? "Your wishlist is ready for its first piece."
-                : "No pieces match this edit yet. Try another filter or search."}
-            </div>
-          ) : (
-            <div className="product-grid" data-reveal>
-              {visibleProducts.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  onSelect={setSelectedProduct}
+                  onSelect={(item) => navigate(`/product/${item.id}`)}
                   onAdd={addToCart}
                   isWished={wishlist.includes(String(product.id))}
                   onToggleWishlist={toggleWishlist}
@@ -1179,18 +1209,238 @@ function App() {
             </div>
           )}
         </section>
-      </main>
+      </main>} />
+      <Route
+        path="/shop"
+        element={
+          <main>
+            <ProductListingPage
+              title="Shop"
+              eyebrow="THE COMPLETE FLASH EDIT"
+              description="Explore the full collection and find the pieces that feel like you."
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/new-arrivals"
+        element={
+          <main>
+            <ProductListingPage
+              title="New arrivals"
+              eyebrow="JUST LANDED"
+              description="Fresh pieces from the latest FLASH CLOTHING drop."
+              products={newArrivals}
+              loading={loading}
+              error={productError}
+              category="All"
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections"
+        element={<main><CollectionsPage categories={collectionLinks} /></main>}
+      />
+      <Route
+        path="/collections/t-shirts"
+        element={
+          <main>
+            <ProductListingPage
+              title="Aesthetic T-Shirts"
+              eyebrow="THE T-SHIRT EDIT"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections/full-sleeve"
+        element={
+          <main>
+            <ProductListingPage
+              title="Full Sleeve"
+              eyebrow="THE LONG-SLEEVE EDIT"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections/jackets"
+        element={
+          <main>
+            <ProductListingPage
+              title="Jackets"
+              eyebrow="THE OUTER LAYER"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/collections/pants"
+        element={
+          <main>
+            <ProductListingPage
+              title="Pants"
+              eyebrow="THE LOWER LAYER"
+              products={visibleProducts}
+              loading={loading}
+              error={productError}
+              category={category}
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/product/:id"
+        element={
+          <main>
+            <ProductDetailsPage
+              products={products}
+              loading={loading}
+              onAdd={addToCart}
+              onToggleWishlist={toggleWishlist}
+              wishlist={wishlist}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/wishlist"
+        element={
+          <main>
+            <ProductListingPage
+              title="Your wishlist"
+              eyebrow="YOUR SAVED EDIT"
+              description="Pieces you have saved for another look."
+              products={wishlistProducts}
+              loading={loading}
+              error={productError}
+              category="All"
+              categories={categoryFilters}
+              onCategoryChange={changeCategory}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              onRetry={fetchProducts}
+              renderProductCard={renderProductCard}
+              showFilters={false}
+            />
+          </main>
+        }
+      />
+      <Route
+        path="/cart"
+        element={
+          <main>
+            <CartPage
+              items={cartItems}
+              count={cartCount}
+              total={total}
+              onUpdateQuantity={updateQuantity}
+            />
+          </main>
+        }
+      />
+      <Route path="/about" element={<main><AboutPage /></main>} />
+      <Route path="/contact" element={<main><ContactPage /></main>} />
+      <Route path="/login" element={<main><AuthPage mode="login" onSubmit={handleAuth} /></main>} />
+      <Route path="/register" element={<main><AuthPage mode="register" onSubmit={handleAuth} /></main>} />
+      <Route
+        path="/account"
+        element={<main><AccountPage user={user} onSignOut={signOut} /></main>}
+      />
+      <Route
+        path="/checkout"
+        element={
+          <main>
+            <CheckoutPage
+              user={user}
+              items={cartItems}
+              total={total}
+              onCheckout={handleCheckout}
+            />
+          </main>
+        }
+      />
+      <Route path="/order-success" element={<main><OrderSuccessPage /></main>} />
+      <Route path="*" element={<main><NotFoundPage /></main>} />
+      </Routes>
 
       <footer className="site-footer" id="contact" data-reveal>
         <div className="footer-main">
           <div className="footer-brand-block">
-            <a className="brand footer-brand" href="#home">
+            <Link className="brand footer-brand" to="/">
               <Bolt className="brand-bolt" />
               <span>
                 <b>FLASH</b>
                 <small>CLOTHING</small>
               </span>
-            </a>
+            </Link>
             <p>Quiet confidence. Considered essentials. Made to move with you.</p>
             <div className="footer-socials" aria-label="Social media">
               <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
@@ -1203,10 +1453,10 @@ function App() {
           </div>
           <div className="footer-column">
             <p className="footer-heading">Explore</p>
-            <a href="#shop">Shop all</a>
-            <a href="#new-arrivals">New arrivals</a>
-            <a href="#collections">Collections</a>
-            <a href="#about">Our story</a>
+            <Link to="/shop">Shop all</Link>
+            <Link to="/new-arrivals">New arrivals</Link>
+            <Link to="/collections">Collections</Link>
+            <Link to="/about">Our story</Link>
           </div>
           <div className="footer-column">
             <p className="footer-heading">Customer care</p>
@@ -1236,7 +1486,7 @@ function App() {
         <div className="footer-bottom">
           <small>© 2026 FLASH CLOTHING. ALL RIGHTS RESERVED.</small>
           <span>Designed for your own pace.</span>
-          <a href="mailto:contact@flashclothing.com">Contact</a>
+          <Link to="/contact">Contact</Link>
         </div>
       </footer>
 
@@ -1272,9 +1522,12 @@ function App() {
               </button>
             </div>
             {cartItems.length === 0 ? (
-              <p className="empty-cart">
-                Your bag is waiting for something good.
-              </p>
+              <div className="empty-cart">
+                <p>Your bag is waiting for something good.</p>
+                <Link className="text-link" to="/cart" onClick={() => setCartOpen(false)}>
+                  View your bag
+                </Link>
+              </div>
             ) : (
               <>
                 <div className="cart-lines">
@@ -1319,12 +1572,16 @@ function App() {
                     <b>{money(total)}</b>
                   </p>
                   <small>Shipping and taxes calculated at checkout.</small>
-                  <button
+                  <Link
                     className="primary-button checkout-button"
-                    onClick={handleCheckout}
+                    to="/checkout"
+                    onClick={() => setCartOpen(false)}
                   >
                     Continue to checkout <span>↗</span>
-                  </button>
+                  </Link>
+                  <Link className="text-link" to="/cart" onClick={() => setCartOpen(false)}>
+                    View full bag
+                  </Link>
                 </div>
               </>
             )}
@@ -1332,141 +1589,6 @@ function App() {
         </div>
       )}
 
-      {authOpen && (
-        <div className="modal-backdrop" onClick={() => setAuthOpen(false)}>
-          <section
-            className="dialog-card"
-            onClick={(event) => event.stopPropagation()}
-            aria-label="Account"
-          >
-            <button
-              className="close-button dialog-close"
-              onClick={() => setAuthOpen(false)}
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <p className="eyebrow">FLASH CLOTHING</p>
-            <h2>
-              {authMode === "login" ? "Welcome back." : "Join the movement."}
-            </h2>
-            <p className="dialog-description">
-              Sign in to save your bag and continue to checkout.
-            </p>
-            <form className="auth-form" onSubmit={handleAuth}>
-              {authMode === "register" && (
-                <label>
-                  Your name
-                  <input
-                    name="name"
-                    required
-                    minLength="2"
-                    autoComplete="name"
-                  />
-                </label>
-              )}
-              <label>
-                Email address
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                />
-              </label>
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  minLength="8"
-                  autoComplete={
-                    authMode === "login" ? "current-password" : "new-password"
-                  }
-                />
-              </label>
-              <button className="primary-button" type="submit">
-                {authMode === "login" ? "Sign in" : "Create account"}{" "}
-                <span>↗</span>
-              </button>
-            </form>
-            <button
-              className="switch-auth"
-              onClick={() =>
-                setAuthMode(authMode === "login" ? "register" : "login")
-              }
-            >
-              {authMode === "login"
-                ? "New here? Create an account"
-                : "Already a member? Sign in"}
-            </button>
-          </section>
-        </div>
-      )}
-
-      {selectedProduct && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <section
-            className="product-dialog"
-            onClick={(event) => event.stopPropagation()}
-            aria-label={`${selectedProduct.name} product details`}
-          >
-            <button
-              className="close-button product-dialog-close"
-              onClick={() => setSelectedProduct(null)}
-              aria-label="Close details"
-            >
-              ×
-            </button>
-            <img src={selectedProduct.imageUrl} alt={selectedProduct.name} />
-            <div className="product-dialog-copy">
-              <p className="eyebrow">{selectedProduct.category}</p>
-              <h2>{selectedProduct.name}</h2>
-              <strong>{money(selectedProduct.price)}</strong>
-              <p>
-                {selectedProduct.description ||
-                  "Everyday comfort, built with a clean silhouette and distinctive Flash Clothing attitude."}
-              </p>
-              <p className="stock-note">
-                {selectedProduct.stock > 0
-                  ? `${selectedProduct.stock} available`
-                  : "Currently sold out"}
-              </p>
-              <div className="product-dialog-actions">
-                <button
-                  className="primary-button"
-                  disabled={selectedProduct.stock === 0}
-                  onClick={() => {
-                    addToCart(selectedProduct);
-                    setSelectedProduct(null);
-                  }}
-                >
-                  Add to bag <span>+</span>
-                </button>
-                <button
-                  className="secondary-button"
-                  disabled={selectedProduct.stock === 0}
-                  onClick={() => handleBuyNow(selectedProduct)}
-                >
-                  Buy now
-                </button>
-                <button
-                  className={`wishlist-button dialog-wishlist ${wishlist.includes(String(selectedProduct.id)) ? "is-wished" : ""}`}
-                  onClick={() => toggleWishlist(selectedProduct)}
-                  aria-label={wishlist.includes(String(selectedProduct.id)) ? "Remove from wishlist" : "Add to wishlist"}
-                  aria-pressed={wishlist.includes(String(selectedProduct.id))}
-                >
-                  <HeartIcon />
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
     </>
   );
 }

@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status ENUM('pending', 'paid', 'cancelled') NOT NULL DEFAULT 'pending',
   fulfillment_status ENUM('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled') NOT NULL DEFAULT 'pending',
   total DECIMAL(10, 2) NOT NULL,
+  shipping_address JSON NULL,
   currency CHAR(3) NOT NULL DEFAULT 'INR',
   payment_gateway_order_id VARCHAR(100) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

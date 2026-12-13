@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "test": "node --test src/controllers/orders.test.js",
     "provision:initial-account": "node src/scripts/provision-initial-account.js",
     "provision:admin": "node src/scripts/provision-initial-admin.js"
   },

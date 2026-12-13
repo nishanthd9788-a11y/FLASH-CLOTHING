@@ -11,6 +11,19 @@ const itemSchema = new mongoose.Schema(
   },
   { _id: false },
 );
+const shippingAddressSchema = new mongoose.Schema(
+  {
+    name: String,
+    email: String,
+    phone: String,
+    address: String,
+    city: String,
+    region: String,
+    postalCode: String,
+    country: String,
+  },
+  { _id: false },
+);
 const schema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, required: true },
   status: {
@@ -29,11 +42,16 @@ const schema = new mongoose.Schema({
   },
   total: { type: Number, required: true, min: 0 },
   currency: { type: String, default: "INR" },
+  shippingAddress: { type: shippingAddressSchema, default: null },
   paymentGatewayOrderId: { type: String, default: null },
   items: { type: [itemSchema], required: true },
   createdAt: { type: Date, default: Date.now },
 });
 const MongoOrder = mongoose.models.Order || mongoose.model("Order", schema);
+
+function parseShippingAddress(value) {
+  return typeof value === "string" ? JSON.parse(value) : value || null;
+}
 
 export class Order {
   static async adminList({
@@ -340,7 +358,7 @@ export class Order {
     };
   }
 
-  static async create(userId, items, total) {
+  static async create(userId, items, total, shippingAddress = null) {
     if (
       (process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb"
     ) {
@@ -358,6 +376,7 @@ export class Order {
           userId,
           items,
           total,
+          shippingAddress,
           statusHistory: [{ status: "pending" }],
         });
       } catch (error) {
@@ -373,8 +392,14 @@ export class Order {
     try {
       await connection.beginTransaction();
       const [orderResult] = await connection.execute(
-        "INSERT INTO orders (user_id, total, status, fulfillment_status) VALUES (?, ?, ?, ?)",
-        [userId, total, "pending", "pending"],
+        "INSERT INTO orders (user_id, total, status, fulfillment_status, shipping_address) VALUES (?, ?, ?, ?, ?)",
+        [
+          userId,
+          total,
+          "pending",
+          "pending",
+          shippingAddress ? JSON.stringify(shippingAddress) : null,
+        ],
       );
       await connection.execute(
         "INSERT INTO order_status_history (order_id, status) VALUES (?, ?)",
@@ -421,8 +446,8 @@ export class Order {
       return MongoOrder.findOne(filter).lean();
     }
     const query = userId
-      ? "SELECT id, user_id AS userId, status, total, currency, payment_gateway_order_id AS paymentGatewayOrderId, created_at AS createdAt FROM orders WHERE id = ? AND user_id = ?"
-      : "SELECT id, user_id AS userId, status, total, currency, payment_gateway_order_id AS paymentGatewayOrderId, created_at AS createdAt FROM orders WHERE id = ?";
+      ? "SELECT id, user_id AS userId, status, total, currency, shipping_address AS shippingAddress, payment_gateway_order_id AS paymentGatewayOrderId, created_at AS createdAt FROM orders WHERE id = ? AND user_id = ?"
+      : "SELECT id, user_id AS userId, status, total, currency, shipping_address AS shippingAddress, payment_gateway_order_id AS paymentGatewayOrderId, created_at AS createdAt FROM orders WHERE id = ?";
     const [orders] = await getMySQLPool().execute(
       query,
       userId ? [id, userId] : [id],
@@ -434,6 +459,7 @@ export class Order {
     );
     return {
       ...orders[0],
+      shippingAddress: parseShippingAddress(orders[0].shippingAddress),
       total: Number(orders[0].total),
       items: items.map((item) => ({
         ...item,
@@ -446,7 +472,7 @@ export class Order {
     if ((process.env.DATABASE_PROVIDER || "mysql").toLowerCase() === "mongodb")
       return MongoOrder.find({ userId }).sort({ createdAt: -1 }).lean();
     const [orders] = await getMySQLPool().execute(
-      "SELECT id, status, total, currency, created_at AS createdAt FROM orders WHERE user_id = ? ORDER BY created_at DESC",
+      "SELECT id, status, total, currency, shipping_address AS shippingAddress, created_at AS createdAt FROM orders WHERE user_id = ? ORDER BY created_at DESC",
       [userId],
     );
     if (orders.length === 0) return [];
@@ -469,6 +495,7 @@ export class Order {
     }
     return orders.map((order) => ({
       ...order,
+      shippingAddress: parseShippingAddress(order.shippingAddress),
       total: Number(order.total),
       items: itemsByOrder.get(order.id) || [],
     }));

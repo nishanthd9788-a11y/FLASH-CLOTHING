@@ -1,6 +1,6 @@
-# FLASH CLOTHING
+# DUSKRY CLOTHZ
 
-A responsive React/Vite storefront and Express REST API for FLASH CLOTHING apparel. The active catalog is limited to T-Shirts, Full Sleeve T-Shirts, Half Sleeve T-Shirts, Jerseys, and Jackets.
+A responsive React/Vite storefront and Express REST API for DUSKRY CLOTHZ streetwear. The active catalog is limited to T-Shirts, Full Sleeve T-Shirts, Half Sleeve T-Shirts, Jerseys, and Jackets.
 
 ## Project layout
 

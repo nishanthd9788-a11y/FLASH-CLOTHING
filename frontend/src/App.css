@@ -1,13 +1,11 @@
 :root {
-  --gold: #ffd166;
-  --cyan: #00cfff;
-  --ink: #030308;
-  --navy: #080d20;
-  --surface: rgba(8, 13, 32, 0.78);
-  --muted: #a9adbb;
+  --burgundy: #6D011A;
+  --black: #000000;
+  --surface: rgba(0, 0, 0, 0.82);
+  --muted: rgba(255, 255, 255, 0.68);
   --line: rgba(255, 255, 255, 0.12);
-  --gold-line: rgba(255, 209, 102, 0.3);
-  --display-font: "Cormorant Garamond", Georgia, serif;
+  --burgundy-line: rgba(109, 1, 26, 0.45);
+  --display-font: "Manrope", "Arial", sans-serif;
   --body-font: "Manrope", "Segoe UI", sans-serif;
 }
 
@@ -16,10 +14,10 @@ html {
 }
 
 body {
-  color: #fff;
+  color: #FFFFFF;
   background:
-    radial-gradient(ellipse at 9% 29%, rgba(0, 207, 255, 0.035), transparent 32rem),
-    var(--ink);
+    radial-gradient(ellipse at 9% 29%, rgba(109, 1, 26, 0.12), transparent 32rem),
+    var(--black);
   font-family: var(--body-font);
 }
 
@@ -36,13 +34,13 @@ a {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--burgundy);
   outline-offset: 4px;
 }
 
 ::selection {
-  color: var(--ink);
-  background: var(--gold);
+  color: #FFFFFF;
+  background: var(--burgundy);
 }
 
 .visually-hidden {
@@ -70,7 +68,7 @@ input:focus-visible {
   gap: clamp(18px, 3vw, 46px);
   padding: 0 25px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(3, 3, 8, 0.58);
+  background: rgba(0, 0, 0, 0.58);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -84,8 +82,8 @@ input:focus-visible {
 
 .site-header.is-scrolled {
   top: 10px;
-  border-color: rgba(255, 209, 102, 0.2);
-  background: rgba(3, 3, 8, 0.88);
+  border-color: rgba(109, 1, 26, 0.2);
+  background: rgba(0, 0, 0, 0.88);
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.32);
 }
 
@@ -94,35 +92,44 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .brand-bolt {
-  width: 21px;
-  height: 33px;
+  width: 25px;
+  height: 34px;
   flex: 0 0 auto;
-  color: var(--cyan);
-  filter: drop-shadow(0 0 10px rgba(0, 207, 255, 0.22));
+  color: #FFFFFF;
+  filter: drop-shadow(0 0 10px rgba(109, 1, 26, 0.22));
 }
 
 .brand > span {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
   line-height: 1;
 }
 
+.brand > span::after {
+  width: 23px;
+  height: 1px;
+  margin-top: 3px;
+  background: var(--burgundy);
+  content: "";
+}
+
 .brand b {
-  color: var(--gold);
-  font: 600 24px/0.85 var(--display-font);
-  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  font: 800 17px/0.9 var(--body-font);
+  letter-spacing: 0.2em;
 }
 
 .brand small {
   padding-top: 4px;
   color: rgba(255, 255, 255, 0.79);
-  font: 700 7px/1 var(--body-font);
-  letter-spacing: 0.36em;
+  font: 700 8px/1 var(--body-font);
+  letter-spacing: 0.42em;
 }
 
 .main-nav {
@@ -130,8 +137,8 @@ input:focus-visible {
   align-items: center;
   gap: clamp(18px, 2.4vw, 38px);
   padding: 0 clamp(20px, 3vw, 44px);
-  border-right: 1px solid var(--gold-line);
-  border-left: 1px solid var(--gold-line);
+  border-right: 1px solid var(--burgundy-line);
+  border-left: 1px solid var(--burgundy-line);
 }
 
 .main-nav a {
@@ -151,7 +158,7 @@ input:focus-visible {
   bottom: 5px;
   left: 0;
   height: 1px;
-  background: var(--gold);
+  background: var(--burgundy);
   content: "";
   transform: scaleX(0);
   transform-origin: left;
@@ -160,7 +167,7 @@ input:focus-visible {
 
 .main-nav a:hover,
 .main-nav a.active {
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .main-nav a:hover::after,
@@ -195,9 +202,9 @@ input:focus-visible {
 
 .icon-button:hover,
 .icon-button.is-active {
-  border-color: rgba(0, 207, 255, 0.35);
-  color: var(--cyan);
-  background: rgba(0, 207, 255, 0.07);
+  border-color: rgba(109, 1, 26, 0.35);
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.07);
   transform: translateY(-2px);
 }
 
@@ -219,10 +226,10 @@ input:focus-visible {
   height: 16px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--black);
   border-radius: 50%;
-  color: var(--ink);
-  background: var(--gold);
+  color: #FFFFFF;
+  background: var(--burgundy);
   font-size: 8px;
 }
 
@@ -251,8 +258,8 @@ input:focus-visible {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  color: var(--ink);
-  background: var(--gold);
+  color: #FFFFFF;
+  background: var(--burgundy);
   font-size: 8px;
 }
 
@@ -268,7 +275,7 @@ input:focus-visible {
   align-items: center;
   overflow: hidden;
   isolation: isolate;
-  background: var(--ink);
+  background: var(--black);
 }
 
 .hero::before {
@@ -276,9 +283,9 @@ input:focus-visible {
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(ellipse at 70% 40%, rgba(0, 207, 255, 0.1), transparent 28%),
-    linear-gradient(90deg, #030308 0%, rgba(3, 3, 8, 0.98) 30%, rgba(3, 3, 8, 0.69) 53%, rgba(3, 3, 8, 0.08) 100%),
-    linear-gradient(0deg, #030308 0%, transparent 25%, rgba(3, 3, 8, 0.14) 100%);
+    radial-gradient(ellipse at 70% 40%, rgba(109, 1, 26, 0.1), transparent 28%),
+    linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.98) 30%, rgba(0, 0, 0, 0.69) 53%, rgba(0, 0, 0, 0.08) 100%),
+    linear-gradient(0deg, #000000 0%, transparent 25%, rgba(0, 0, 0, 0.14) 100%);
   content: "";
 }
 
@@ -291,7 +298,7 @@ input:focus-visible {
   height: 100%;
   overflow: hidden;
   clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
-  background: var(--navy);
+  background: var(--black);
 }
 
 .hero-image {
@@ -300,7 +307,7 @@ input:focus-visible {
   object-fit: cover;
   object-position: center top;
   filter: brightness(0.65) saturate(0.75) contrast(1.05);
-  mask-image: linear-gradient(180deg, #000 0%, #000 71%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000000 0%, #000000 71%, transparent 100%);
   animation: hero-arrive 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -308,7 +315,7 @@ input:focus-visible {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, rgba(3, 3, 8, 0.32), transparent 74%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.32), transparent 74%);
   pointer-events: none;
 }
 
@@ -325,7 +332,7 @@ input:focus-visible {
 
 .hero-index span {
   padding: 0 8px;
-  color: var(--cyan);
+  color: #FFFFFF;
 }
 
 .hero-content {
@@ -339,7 +346,7 @@ input:focus-visible {
   align-items: center;
   gap: 11px;
   margin: 0 0 23px;
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.22em;
@@ -352,14 +359,14 @@ input:focus-visible {
 
 .hero h1 {
   margin: 0;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(74px, 10.1vw, 150px)/0.74 var(--display-font);
   letter-spacing: -0.065em;
   text-shadow: 0 12px 44px rgba(0, 0, 0, 0.35);
 }
 
 .hero h1 em {
-  color: var(--gold);
+  color: #FFFFFF;
   font-weight: 400;
   font-style: italic;
 }
@@ -390,12 +397,12 @@ input:focus-visible {
   gap: 18px;
   padding: 0 22px;
   overflow: hidden;
-  border: 1px solid rgba(255, 209, 102, 0.62);
+  border: 1px solid rgba(109, 1, 26, 0.62);
   border-radius: 99px;
-  color: var(--gold);
+  color: #FFFFFF;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 46%),
-    rgba(255, 209, 102, 0.065);
+    rgba(109, 1, 26, 0.065);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 8px 26px rgba(0, 0, 0, 0.14);
@@ -429,12 +436,12 @@ input:focus-visible {
 
 .primary-button:hover:not(:disabled),
 .outline-button:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: #fff8e4;
-  background-color: rgba(255, 209, 102, 0.14);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  background-color: rgba(109, 1, 26, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 0 25px rgba(255, 209, 102, 0.14);
+    0 0 25px rgba(109, 1, 26, 0.14);
   transform: translateY(-2px) scale(1.015);
 }
 
@@ -471,18 +478,18 @@ input:focus-visible {
 
 .secondary-button,
 .outline-button {
-  border-color: rgba(0, 207, 255, 0.48);
-  color: #d7faff;
+  border-color: rgba(109, 1, 26, 0.48);
+  color: #FFFFFF;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 45%),
-    rgba(0, 207, 255, 0.045);
+    rgba(109, 1, 26, 0.045);
 }
 
 .secondary-button:hover:not(:disabled) {
-  border-color: var(--cyan);
-  color: #fff;
-  background-color: rgba(0, 207, 255, 0.13);
-  box-shadow: 0 0 22px rgba(0, 207, 255, 0.14);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  background-color: rgba(109, 1, 26, 0.13);
+  box-shadow: 0 0 22px rgba(109, 1, 26, 0.14);
   transform: translateY(-2px);
 }
 
@@ -512,7 +519,7 @@ input:focus-visible {
   bottom: -6px;
   left: 0;
   height: 1px;
-  background: var(--gold);
+  background: var(--burgundy);
   content: "";
   transform: scaleX(0.28);
   transform-origin: left;
@@ -528,7 +535,7 @@ input:focus-visible {
 .hero-text-link span,
 .text-link span,
 .editorial-link span {
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 15px;
   transition: transform 180ms ease;
 }
@@ -550,7 +557,7 @@ input:focus-visible {
 }
 
 .hero-note span {
-  color: var(--cyan);
+  color: #FFFFFF;
   font-weight: 800;
 }
 
@@ -565,8 +572,8 @@ input:focus-visible {
   gap: 8px 14px;
   padding: 13px 15px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  background: rgba(8, 13, 32, 0.42);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -575,7 +582,7 @@ input:focus-visible {
   grid-column: 1 / -1;
   width: 34px;
   height: 1px;
-  background: var(--cyan);
+  background: var(--burgundy);
 }
 
 .hero-product-note p {
@@ -597,15 +604,15 @@ input:focus-visible {
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 209, 102, 0.55);
+  border: 1px solid rgba(109, 1, 26, 0.55);
   border-radius: 50%;
-  color: var(--gold);
+  color: #FFFFFF;
   transition: color 180ms ease, background 180ms ease, transform 180ms ease;
 }
 
 .hero-product-note a:hover {
-  color: var(--ink);
-  background: var(--gold);
+  color: #FFFFFF;
+  background: var(--burgundy);
   transform: translateY(2px);
 }
 
@@ -623,7 +630,7 @@ input:focus-visible {
 }
 
 .hero-scroll span {
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 16px;
   animation: float-down 1.5s ease-in-out infinite;
 }
@@ -635,7 +642,7 @@ input:focus-visible {
 
 .eyebrow {
   margin: 0;
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.23em;
@@ -688,7 +695,7 @@ input:focus-visible {
   position: relative;
   width: 100%;
   height: clamp(430px, 49vw, 640px);
-  background: #d7d4cb;
+  background: #FFFFFF;
 }
 
 .collection-art > img {
@@ -719,7 +726,7 @@ input:focus-visible {
   left: 25px;
   display: grid;
   gap: 4px;
-  color: #fff;
+  color: #FFFFFF;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.17em;
@@ -727,7 +734,7 @@ input:focus-visible {
 }
 
 .art-index b {
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 7px;
 }
 
@@ -739,8 +746,8 @@ input:focus-visible {
   width: clamp(130px, 16vw, 210px);
   height: clamp(150px, 19vw, 245px);
   padding: 8px;
-  border: 1px solid rgba(255, 209, 102, 0.44);
-  background: var(--ink);
+  border: 1px solid rgba(109, 1, 26, 0.44);
+  background: var(--black);
   transform: rotate(4deg);
   transition: transform 300ms ease;
 }
@@ -765,7 +772,7 @@ input:focus-visible {
 .story-copy h2,
 .reviews-heading h2 {
   margin: 18px 0 23px;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(48px, 6.1vw, 83px)/0.86 var(--display-font);
   letter-spacing: -0.045em;
 }
@@ -774,7 +781,7 @@ input:focus-visible {
 .category-intro h2 em,
 .story-copy h2 em,
 .reviews-heading h2 em {
-  color: var(--gold);
+  color: #FFFFFF;
   font-weight: 400;
   font-style: italic;
 }
@@ -800,7 +807,7 @@ input:focus-visible {
   margin-top: 56px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -809,7 +816,7 @@ input:focus-visible {
 .collection-edition svg {
   width: 10px;
   height: 15px;
-  color: var(--cyan);
+  color: #FFFFFF;
 }
 
 .collection-edition span {
@@ -826,8 +833,8 @@ input:focus-visible {
   align-items: center;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 79% 50%, rgba(0, 207, 255, 0.09), transparent 36%),
-    #080d20;
+    radial-gradient(ellipse at 79% 50%, rgba(109, 1, 26, 0.09), transparent 36%),
+    #000000;
   isolation: isolate;
 }
 
@@ -840,7 +847,7 @@ input:focus-visible {
   height: 100%;
   overflow: hidden;
   clip-path: polygon(0 0, 88% 0, 100% 50%, 87% 100%, 0 100%);
-  background: #d8d5ca;
+  background: #FFFFFF;
 }
 
 .editorial-image {
@@ -856,7 +863,7 @@ input:focus-visible {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, transparent 20%, rgba(8, 13, 32, 0.12) 48%, #080d20 66%);
+  background: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.12) 48%, #000000 66%);
 }
 
 .editorial-copy {
@@ -867,13 +874,13 @@ input:focus-visible {
 
 .editorial-copy h2 {
   margin: 18px 0 36px;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(58px, 7vw, 96px)/0.82 var(--display-font);
   letter-spacing: -0.045em;
 }
 
 .editorial-copy h2 em {
-  color: var(--gold);
+  color: #FFFFFF;
   font-weight: 400;
 }
 
@@ -908,14 +915,14 @@ input:focus-visible {
 .arrivals-heading h2,
 .section-heading h2 {
   margin: 14px 0 0;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(48px, 5.7vw, 76px)/0.88 var(--display-font);
   letter-spacing: -0.035em;
 }
 
 .arrivals-heading h2 em,
 .section-heading h2 em {
-  color: var(--gold);
+  color: #FFFFFF;
   font-weight: 400;
 }
 
@@ -927,7 +934,7 @@ input:focus-visible {
 
 .arrivals-controls .text-link {
   margin-right: 18px;
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .round-control {
@@ -937,7 +944,7 @@ input:focus-visible {
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
-  color: #fff;
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.025);
   font-size: 17px;
   cursor: pointer;
@@ -949,9 +956,9 @@ input:focus-visible {
 }
 
 .round-control:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0, 207, 255, 0.08);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.08);
   transform: translateY(-2px);
 }
 
@@ -964,7 +971,7 @@ input:focus-visible {
   overscroll-behavior-inline: contain;
   padding: 2px 2px 19px;
   scroll-snap-type: x mandatory;
-  scrollbar-color: rgba(255, 209, 102, 0.42) transparent;
+  scrollbar-color: rgba(109, 1, 26, 0.42) transparent;
   scrollbar-width: thin;
 }
 
@@ -1007,7 +1014,7 @@ input:focus-visible {
 
 .category-intro .text-link {
   margin-top: 15px;
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .category-grid {
@@ -1024,8 +1031,8 @@ input:focus-visible {
   padding: 0;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #fff;
-  background: #141722;
+  color: #FFFFFF;
+  background: #000000;
   text-align: left;
   cursor: pointer;
   isolation: isolate;
@@ -1036,8 +1043,8 @@ input:focus-visible {
   z-index: 0;
   inset: 0;
   background:
-    linear-gradient(0deg, rgba(3, 3, 8, 0.82), transparent 55%),
-    linear-gradient(135deg, rgba(0, 207, 255, 0.07), transparent 52%);
+    linear-gradient(0deg, rgba(0, 0, 0, 0.82), transparent 55%),
+    linear-gradient(135deg, rgba(109, 1, 26, 0.07), transparent 52%);
   content: "";
   transition: opacity 240ms ease;
 }
@@ -1077,7 +1084,7 @@ input:focus-visible {
   top: 14px;
   left: 15px;
   z-index: 1;
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -1093,12 +1100,12 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(18px, 2vw, 25px)/1 var(--display-font);
 }
 
 .category-name b {
-  color: var(--cyan);
+  color: #FFFFFF;
   font: 400 16px/1 var(--body-font);
   transition: transform 180ms ease;
 }
@@ -1119,8 +1126,8 @@ input:focus-visible {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background:
-    radial-gradient(ellipse at 75% 55%, rgba(0, 207, 255, 0.055), transparent 33%),
-    #080d20;
+    radial-gradient(ellipse at 75% 55%, rgba(109, 1, 26, 0.055), transparent 33%),
+    #000000;
 }
 
 .story-index {
@@ -1138,7 +1145,7 @@ input:focus-visible {
 .story-index svg {
   width: 10px;
   height: 16px;
-  color: var(--cyan);
+  color: #FFFFFF;
 }
 
 .story-copy {
@@ -1160,7 +1167,7 @@ input:focus-visible {
   z-index: 1;
   height: clamp(350px, 40vw, 520px);
   margin-right: 10%;
-  background: #efede8;
+  background: #FFFFFF;
 }
 
 .story-image img {
@@ -1179,9 +1186,9 @@ input:focus-visible {
   right: -25px;
   bottom: 25px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 209, 102, 0.45);
-  color: #fff;
-  background: rgba(3, 3, 8, 0.76);
+  border: 1px solid rgba(109, 1, 26, 0.45);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.76);
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -1211,7 +1218,7 @@ input:focus-visible {
 
 .section-heading > .text-link {
   margin-bottom: 8px;
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .featured-grid {
@@ -1242,7 +1249,7 @@ input:focus-visible {
 }
 
 .featured-card:hover {
-  border-color: var(--gold-line);
+  border-color: var(--burgundy-line);
   transform: translateY(-4px);
 }
 
@@ -1254,8 +1261,8 @@ input:focus-visible {
   padding: 0;
   overflow: hidden;
   border: 0;
-  color: #fff;
-  background: #111827;
+  color: #FFFFFF;
+  background: #FFFFFF;
   cursor: pointer;
 }
 
@@ -1266,7 +1273,7 @@ input:focus-visible {
 .featured-image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(3, 3, 8, 0.58), transparent 48%);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.58), transparent 48%);
   content: "";
 }
 
@@ -1288,7 +1295,7 @@ input:focus-visible {
   z-index: 1;
   bottom: 15px;
   left: 15px;
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -1314,7 +1321,7 @@ input:focus-visible {
 .featured-info h3,
 .product-info h3 {
   margin: 6px 0 0;
-  color: #f7f5f0;
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
@@ -1324,7 +1331,7 @@ input:focus-visible {
 .product-price {
   flex: 0 0 auto;
   padding-top: 3px;
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 800;
 }
@@ -1342,9 +1349,9 @@ input:focus-visible {
   top: 12px;
   left: 12px;
   padding: 7px 9px;
-  border: 1px solid rgba(255, 209, 102, 0.36);
-  color: var(--gold);
-  background: rgba(3, 3, 8, 0.58);
+  border: 1px solid rgba(109, 1, 26, 0.36);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.58);
   backdrop-filter: blur(9px);
   font-size: 7px;
   font-weight: 800;
@@ -1361,8 +1368,8 @@ input:focus-visible {
   display: grid;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #fff;
-  background: rgba(3, 3, 8, 0.52);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(12px);
   font-size: 8px;
   font-weight: 800;
@@ -1386,8 +1393,8 @@ input:focus-visible {
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
-  color: #fff;
-  background: rgba(3, 3, 8, 0.5);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(11px);
   cursor: pointer;
   transition:
@@ -1399,9 +1406,9 @@ input:focus-visible {
 
 .wishlist-button:hover,
 .wishlist-button.is-wished {
-  border-color: rgba(255, 209, 102, 0.72);
-  color: var(--gold);
-  background: rgba(255, 209, 102, 0.13);
+  border-color: rgba(109, 1, 26, 0.72);
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.13);
   transform: scale(1.06);
 }
 
@@ -1426,7 +1433,7 @@ input:focus-visible {
 
 .product-category {
   margin: 0;
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -1447,7 +1454,7 @@ input:focus-visible {
 }
 
 .product-rating span {
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .add-button {
@@ -1471,12 +1478,12 @@ input:focus-visible {
 }
 
 .add-button:hover:not(:disabled) {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
 }
 
 .add-button > span {
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 16px;
   transition: transform 180ms ease;
 }
@@ -1517,7 +1524,7 @@ input:focus-visible {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 209, 102, 0.4) transparent;
+  scrollbar-color: rgba(109, 1, 26, 0.4) transparent;
 }
 
 .filter-chip {
@@ -1537,9 +1544,9 @@ input:focus-visible {
 
 .filter-chip:hover,
 .filter-chip.active {
-  border-color: rgba(255, 209, 102, 0.63);
-  color: var(--gold);
-  background: rgba(255, 209, 102, 0.08);
+  border-color: rgba(109, 1, 26, 0.63);
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.08);
 }
 
 .search-box {
@@ -1550,14 +1557,14 @@ input:focus-visible {
   gap: 10px;
   padding: 0 13px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--cyan);
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.025);
   transition: border-color 180ms ease, background 180ms ease;
 }
 
 .search-box:focus-within {
-  border-color: rgba(0, 207, 255, 0.62);
-  background: rgba(0, 207, 255, 0.045);
+  border-color: rgba(109, 1, 26, 0.62);
+  background: rgba(109, 1, 26, 0.045);
 }
 
 .search-box svg {
@@ -1574,7 +1581,7 @@ input:focus-visible {
   min-width: 0;
   border: 0;
   outline: 0;
-  color: #fff;
+  color: #FFFFFF;
   background: transparent;
   font-size: 10px;
 }
@@ -1598,7 +1605,7 @@ input:focus-visible {
 }
 
 .product-card:hover {
-  border-color: var(--gold-line);
+  border-color: var(--burgundy-line);
   transform: translateY(-4px);
 }
 
@@ -1622,7 +1629,7 @@ input:focus-visible {
 }
 
 .error-state {
-  color: #ffd0d0;
+  color: #6D011A;
 }
 
 .error-state small {
@@ -1635,9 +1642,9 @@ input:focus-visible {
   height: 43px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 207, 255, 0.3);
+  border: 1px solid rgba(109, 1, 26, 0.3);
   border-radius: 50%;
-  color: var(--cyan);
+  color: #FFFFFF;
   animation: loader-pulse 1.2s ease-in-out infinite;
 }
 
@@ -1647,7 +1654,7 @@ input:focus-visible {
 }
 
 .state-message .text-link {
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .reviews-section {
@@ -1681,11 +1688,11 @@ input:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 55%),
-    rgba(8, 13, 32, 0.72);
+    rgba(0, 0, 0, 0.72);
 }
 
 .review-stars {
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 11px;
   letter-spacing: 0.18em;
 }
@@ -1700,7 +1707,7 @@ input:focus-visible {
   display: grid;
   gap: 5px;
   margin: auto 0 0;
-  color: var(--cyan);
+  color: #FFFFFF;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -1721,27 +1728,27 @@ input:focus-visible {
   flex-direction: column;
   justify-content: center;
   padding: 25px clamp(24px, 5vw, 62px);
-  border-top: 1px solid rgba(255, 209, 102, 0.35);
-  border-bottom: 1px solid rgba(255, 209, 102, 0.16);
-  background: linear-gradient(110deg, rgba(255, 209, 102, 0.045), transparent 62%);
+  border-top: 1px solid rgba(109, 1, 26, 0.35);
+  border-bottom: 1px solid rgba(109, 1, 26, 0.16);
+  background: linear-gradient(110deg, rgba(109, 1, 26, 0.045), transparent 62%);
 }
 
 .reviews-empty > span {
   position: absolute;
   top: 8px;
   right: 28px;
-  color: rgba(255, 209, 102, 0.25);
+  color: rgba(109, 1, 26, 0.25);
   font: 400 90px/1 var(--display-font);
 }
 
 .reviews-empty p {
   margin: 0;
-  color: #fff;
+  color: #FFFFFF;
   font: 500 clamp(21px, 2.3vw, 30px)/1.35 var(--display-font);
 }
 
 .reviews-empty b {
-  color: var(--gold);
+  color: #FFFFFF;
   font-weight: 400;
 }
 
@@ -1755,8 +1762,8 @@ input:focus-visible {
   padding: 76px max(36px, calc((100% - 1320px) / 2)) 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   background:
-    radial-gradient(ellipse at 10% 0, rgba(0, 207, 255, 0.055), transparent 30rem),
-    #05060d;
+    radial-gradient(ellipse at 10% 0, rgba(109, 1, 26, 0.055), transparent 30rem),
+    #000000;
 }
 
 .footer-main {
@@ -1792,9 +1799,9 @@ input:focus-visible {
 }
 
 .footer-socials a:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0, 207, 255, 0.06);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.06);
 }
 
 .footer-socials svg {
@@ -1816,7 +1823,7 @@ input:focus-visible {
 
 .footer-heading {
   margin: 4px 0 7px;
-  color: var(--gold);
+  color: #FFFFFF;
   font: 600 22px/1 var(--display-font);
 }
 
@@ -1828,13 +1835,13 @@ input:focus-visible {
 
 .footer-column a:hover,
 .footer-bottom a:hover {
-  color: var(--cyan);
+  color: #FFFFFF;
 }
 
 .footer-newsletter form {
   min-height: 46px;
   display: flex;
-  border: 1px solid rgba(255, 209, 102, 0.34);
+  border: 1px solid rgba(109, 1, 26, 0.34);
   background: rgba(255, 255, 255, 0.035);
 }
 
@@ -1844,7 +1851,7 @@ input:focus-visible {
   padding: 0 12px;
   border: 0;
   outline: 0;
-  color: #fff;
+  color: #FFFFFF;
   background: transparent;
   font-size: 9px;
 }
@@ -1858,17 +1865,17 @@ input:focus-visible {
   height: 44px;
   flex: 0 0 44px;
   border: 0;
-  border-left: 1px solid rgba(255, 209, 102, 0.34);
-  color: var(--gold);
-  background: rgba(255, 209, 102, 0.06);
+  border-left: 1px solid rgba(109, 1, 26, 0.34);
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.06);
   font-size: 17px;
   cursor: pointer;
   transition: color 180ms ease, background 180ms ease;
 }
 
 .newsletter-submit:hover {
-  color: var(--ink);
-  background: var(--gold);
+  color: #FFFFFF;
+  background: var(--burgundy);
 }
 
 .footer-newsletter > small {
@@ -1905,9 +1912,9 @@ input:focus-visible {
   align-items: center;
   gap: 16px;
   padding: 13px 15px;
-  border: 1px solid rgba(255, 209, 102, 0.36);
-  color: #fff;
-  background: rgba(8, 13, 32, 0.88);
+  border: 1px solid rgba(109, 1, 26, 0.36);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.88);
   box-shadow: 0 14px 50px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(18px);
   font-size: 11px;
@@ -1916,7 +1923,7 @@ input:focus-visible {
 
 .toast button {
   border: 0;
-  color: var(--gold);
+  color: #FFFFFF;
   background: none;
   font-size: 20px;
   cursor: pointer;
@@ -1941,11 +1948,11 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 26px;
-  border: 1px solid rgba(255, 209, 102, 0.28);
-  color: #fff;
+  border: 1px solid rgba(109, 1, 26, 0.28);
+  color: #FFFFFF;
   background:
-    radial-gradient(ellipse at 80% 0, rgba(0, 207, 255, 0.075), transparent 38%),
-    rgba(8, 13, 32, 0.88);
+    radial-gradient(ellipse at 80% 0, rgba(109, 1, 26, 0.075), transparent 38%),
+    rgba(0, 0, 0, 0.88);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -1966,7 +1973,7 @@ input:focus-visible {
 }
 
 .drawer-header h2 span {
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .close-button {
@@ -1976,7 +1983,7 @@ input:focus-visible {
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
-  color: #fff;
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.045);
   font-size: 21px;
   cursor: pointer;
@@ -1984,9 +1991,9 @@ input:focus-visible {
 }
 
 .close-button:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0, 207, 255, 0.07);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  background: rgba(109, 1, 26, 0.07);
   transform: rotate(90deg);
 }
 
@@ -2014,7 +2021,7 @@ input:focus-visible {
   width: 78px;
   height: 96px;
   object-fit: cover;
-  background: #141a29;
+  background: #FFFFFF;
 }
 
 .cart-line-info {
@@ -2029,7 +2036,7 @@ input:focus-visible {
 
 .cart-line-info p {
   margin: 0;
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 800;
 }
@@ -2048,7 +2055,7 @@ input:focus-visible {
   display: grid;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.035);
   font-size: 11px;
   cursor: pointer;
@@ -2083,7 +2090,7 @@ input:focus-visible {
 }
 
 .cart-summary > p b {
-  color: var(--gold);
+  color: #FFFFFF;
 }
 
 .cart-summary small {
@@ -2101,11 +2108,11 @@ input:focus-visible {
   position: relative;
   width: min(460px, 100%);
   padding: 36px;
-  border: 1px solid rgba(255, 209, 102, 0.28);
-  color: #fff;
+  border: 1px solid rgba(109, 1, 26, 0.28);
+  color: #FFFFFF;
   background:
-    radial-gradient(ellipse at 90% 0, rgba(0, 207, 255, 0.09), transparent 42%),
-    rgba(8, 13, 32, 0.88);
+    radial-gradient(ellipse at 90% 0, rgba(109, 1, 26, 0.09), transparent 42%),
+    rgba(0, 0, 0, 0.88);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(22px);
   animation: rise-in 220ms ease both;
@@ -2146,12 +2153,12 @@ input:focus-visible {
   min-height: 43px;
   padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.035);
 }
 
 .auth-form input:focus {
-  border-color: rgba(0, 207, 255, 0.62);
+  border-color: rgba(109, 1, 26, 0.62);
   outline: none;
 }
 
@@ -2164,7 +2171,7 @@ input:focus-visible {
   width: 100%;
   margin-top: 17px;
   border: 0;
-  color: var(--cyan);
+  color: #FFFFFF;
   background: transparent;
   font-size: 9px;
   cursor: pointer;
@@ -2177,9 +2184,9 @@ input:focus-visible {
   display: grid;
   grid-template-columns: 1fr 0.9fr;
   overflow: auto;
-  border: 1px solid rgba(255, 209, 102, 0.3);
-  color: #fff;
-  background: rgba(8, 13, 32, 0.88);
+  border: 1px solid rgba(109, 1, 26, 0.3);
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.88);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -2191,7 +2198,7 @@ input:focus-visible {
   height: 100%;
   min-height: 420px;
   object-fit: cover;
-  background: var(--navy);
+  background: var(--black);
 }
 
 .product-dialog-copy {
@@ -2205,7 +2212,7 @@ input:focus-visible {
 }
 
 .product-dialog-copy > strong {
-  color: var(--gold);
+  color: #FFFFFF;
   font-size: 16px;
 }
 
@@ -2217,7 +2224,7 @@ input:focus-visible {
 }
 
 .product-dialog-copy .stock-note {
-  color: var(--cyan) !important;
+  color: #FFFFFF !important;
   font-size: 9px !important;
 }
 
@@ -2280,8 +2287,8 @@ input:focus-visible {
 }
 
 @keyframes loader-pulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(0, 207, 255, 0); }
-  50% { box-shadow: 0 0 23px rgba(0, 207, 255, 0.2); }
+  0%, 100% { box-shadow: 0 0 0 rgba(109, 1, 26, 0); }
+  50% { box-shadow: 0 0 23px rgba(109, 1, 26, 0.2); }
 }
 
 @keyframes float-down {
@@ -2364,7 +2371,7 @@ input:focus-visible {
     grid-template-columns: 1fr auto auto;
     gap: 9px;
     padding: 0 15px;
-    background: rgba(3, 3, 8, 0.78);
+    background: rgba(0, 0, 0, 0.78);
   }
 
   .brand {
@@ -2405,7 +2412,7 @@ input:focus-visible {
     width: 14px;
     height: 1px;
     display: block;
-    background: var(--gold);
+    background: var(--burgundy);
     transition: transform 180ms ease, opacity 180ms ease;
   }
 
@@ -2448,7 +2455,7 @@ input:focus-visible {
     right: -1px;
     min-width: 15px;
     height: 15px;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--black);
     font-size: 7px;
   }
 
@@ -2464,10 +2471,10 @@ input:focus-visible {
     align-items: stretch;
     gap: 0;
     padding: 96px 29px 28px;
-    border: 1px solid rgba(255, 209, 102, 0.24);
+    border: 1px solid rgba(109, 1, 26, 0.24);
     background:
-      radial-gradient(ellipse at 100% 0, rgba(0, 207, 255, 0.11), transparent 46%),
-      rgba(3, 3, 8, 0.95);
+      radial-gradient(ellipse at 100% 0, rgba(109, 1, 26, 0.11), transparent 46%),
+      rgba(0, 0, 0, 0.95);
     box-shadow: -20px 20px 60px rgba(0, 0, 0, 0.42);
     backdrop-filter: blur(24px);
     opacity: 0;
@@ -2522,12 +2529,12 @@ input:focus-visible {
 
   .hero::before {
     background:
-      linear-gradient(0deg, #030308 3%, rgba(3, 3, 8, 0.94) 35%, rgba(3, 3, 8, 0.25) 86%),
-      linear-gradient(90deg, rgba(3, 3, 8, 0.6), transparent 84%);
+      linear-gradient(0deg, #000000 3%, rgba(0, 0, 0, 0.94) 35%, rgba(0, 0, 0, 0.25) 86%),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 84%);
   }
 
   .hero-shade {
-    background: linear-gradient(0deg, rgba(3, 3, 8, 0.3), transparent 75%);
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.3), transparent 75%);
   }
 
   .hero-index {
@@ -2635,8 +2642,8 @@ input:focus-visible {
 
   .editorial-overlay {
     background:
-      linear-gradient(0deg, #080d20 3%, rgba(8, 13, 32, 0.88) 28%, rgba(8, 13, 32, 0.07) 95%),
-      linear-gradient(90deg, rgba(8, 13, 32, 0.16), transparent 80%);
+      linear-gradient(0deg, #000000 3%, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 0.07) 95%),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 80%);
   }
 
   .editorial-copy {

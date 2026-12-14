@@ -251,7 +251,7 @@ export default function AdminProductsPage({ user }) {
     <section className="route-page admin-products-page section-wrap">
       <Breadcrumbs items={[{ label: "Product management" }]} />
       <header className="route-heading admin-products-heading">
-        <p className="eyebrow">FLASH CLOTHING / ADMIN</p>
+        <p className="eyebrow">DUSKRY CLOTHZ / ADMIN</p>
         <h1>Product management</h1>
         <p>Manage the five clothing categories and their available sizes.</p>
       </header>

@@ -1,20 +1,19 @@
 :root {
   font-family: "Manrope", sans-serif;
-  color: #ffffff;
-  background: #050507;
+  color: #FFFFFF;
+  background: #000000;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
-  --bg: #050507;
-  --bg-soft: #191919;
-  --purple: #00cfff;
-  --purple-light: #ffd166;
-  --white: #ffffff;
-  --muted: #a9adbb;
-  --line: rgba(0, 207, 255, 0.19);
+  --bg: #000000;
+  --bg-soft: #000000;
+  --burgundy: #6D011A;
+  --white: #FFFFFF;
+  --muted: rgba(255, 255, 255, 0.68);
+  --line: rgba(255, 255, 255, 0.19);
 }
 
 * {
@@ -50,10 +49,10 @@ img {
   max-width: 100%;
 }
 ::selection {
-  color: #030308;
-  background: #ffd166;
+  color: #FFFFFF;
+  background: #6D011A;
 }
 :focus-visible {
-  outline: 2px solid var(--purple-light);
+  outline: 2px solid var(--burgundy);
   outline-offset: 3px;
 }

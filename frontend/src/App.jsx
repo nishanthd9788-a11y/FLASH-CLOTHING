@@ -173,7 +173,11 @@ function getProducts(url) {
 function Bolt({ className = "" }) {
   return (
     <svg className={className} viewBox="0 0 40 60" aria-hidden="true">
-      <path d="M26 0 4 34h13l-7 26 26-38H22z" fill="currentColor" />
+      <path
+        d="M5 6h13c13 0 21 9 21 24S31 54 18 54H5V6Zm8 8v32h5c8 0 13-6 13-16s-5-16-13-16h-5Z"
+        fill="currentColor"
+        fillRule="evenodd"
+      />
     </svg>
   );
 }
@@ -208,9 +212,9 @@ const HeroSection = memo(function HeroSection() {
         />
       </div>
       <div className="hero-shade" aria-hidden="true" />
-      <p className="hero-index">VOL. 01 <span>/</span> FLASH EDITION</p>
+      <p className="hero-index">VOL. 01 <span>/</span> DUSKRY EDITION</p>
       <div className="hero-content">
-        <p className="hero-kicker"><Bolt /> FLASH CLOTHING — NEW SEASON</p>
+        <p className="hero-kicker"><Bolt /> DUSKRY CLOTHZ — NEW SEASON</p>
         <h1>MADE TO<br /><em>MOVE</em><br />YOUR WAY.</h1>
         <p className="hero-description">
           A sharper point of view. Everyday pieces, designed to feel like you.
@@ -258,7 +262,7 @@ const FeaturedProductCard = memo(function FeaturedProductCard({
           loading="lazy"
           decoding="async"
         />
-        <span>FLASH FAVOURITE ↗</span>
+        <span>DUSKRY FAVOURITE ↗</span>
       </button>
       <button
         className={`wishlist-button ${isWished ? "is-wished" : ""}`}
@@ -636,7 +640,7 @@ function App() {
   function handleNewsletter(event) {
     event.preventDefault();
     const email = new FormData(event.currentTarget).get("newsletter-email");
-    const subject = encodeURIComponent("FLASH CLOTHING newsletter");
+    const subject = encodeURIComponent("DUSKRY CLOTHZ newsletter");
     const body = encodeURIComponent(`Please add ${email} to the mailing list.`);
     window.location.href = `mailto:contact@flashclothing.com?subject=${subject}&body=${body}`;
     setNotice("Your email app is opening to send your subscription request.");
@@ -971,7 +975,7 @@ function App() {
         key: payment.data.keyId,
         amount: payment.data.amount,
         currency: payment.data.currency,
-        name: "FLASH CLOTHING",
+        name: "DUSKRY CLOTHZ",
         description: `Order ${body.data.id}`,
         order_id: payment.data.gatewayOrderId,
         handler: async (details) => {
@@ -1007,7 +1011,7 @@ function App() {
               "Payment window closed. Your order remains pending; you can retry checkout.",
             ),
         },
-        theme: { color: "#00CFFF" },
+        theme: { color: "#6D011A" },
       });
       checkout.on("payment.failed", (event) =>
         setNotice(
@@ -1045,11 +1049,11 @@ function App() {
   return (
     <>
       <header className={`site-header ${isScrolled ? "is-scrolled" : ""}`}>
-        <Link className="brand" to="/" aria-label="FLASH CLOTHING home">
+        <Link className="brand" to="/" aria-label="DUSKRY CLOTHZ home">
           <Bolt className="brand-bolt" />
           <span>
-            <b>FLASH</b>
-            <small>CLOTHING</small>
+            <b>DUSKRY</b>
+            <small>CLOTHZ</small>
           </span>
         </Link>
         <button
@@ -1123,7 +1127,7 @@ function App() {
 
         <section className="collection-feature section-wrap" id="collections" data-reveal>
           <div className="collection-feature-heading">
-            <p className="eyebrow">01 / THE FLASH EDIT</p>
+            <p className="eyebrow">01 / THE DUSKRY EDIT</p>
             <span>ISSUE NO. 01 — EVERYDAY, RECONSIDERED</span>
           </div>
           <div className="collection-feature-grid">
@@ -1154,7 +1158,7 @@ function App() {
               <Link className="outline-button" to="/collections">
                 Explore the edit <span>↗</span>
               </Link>
-              <div className="collection-edition"><Bolt /> FLASH / 01 <span>EST. FOR EVERY DAY</span></div>
+              <div className="collection-edition"><Bolt /> DUSKRY / 01 <span>EST. FOR EVERY DAY</span></div>
             </div>
           </div>
         </section>
@@ -1173,7 +1177,7 @@ function App() {
           <div className="editorial-copy">
             <p className="eyebrow">02 / BEYOND THE ORDINARY</p>
             <h2>Wear what<br /><em>moves you.</em></h2>
-            <Link className="editorial-link" to="/about">A note on the FLASH point of view <span>↗</span></Link>
+            <Link className="editorial-link" to="/about">A note on the DUSKRY point of view <span>↗</span></Link>
           </div>
           <span className="editorial-side-note">AESTHETIC / AUTHENTIC / ALWAYS YOURS</span>
         </section>
@@ -1245,26 +1249,26 @@ function App() {
         <section className="brand-story section-wrap" id="about" data-reveal>
           <div className="story-index"><Bolt /><span>05 / OUR POINT OF VIEW</span></div>
           <div className="story-copy">
-            <p className="eyebrow">THE FLASH STANDARD</p>
+            <p className="eyebrow">THE DUSKRY STANDARD</p>
             <h2>Made for your<br /><em>own pace.</em></h2>
             <p>
-              FLASH CLOTHING is for the ones who make the everyday their own.
+              DUSKRY CLOTHZ is for the ones who make the everyday their own.
               Thoughtful fits, uncomplicated comfort, and the freedom to show up
               exactly as you are.
             </p>
             <Link className="outline-button" to="/shop">Find your fit <span>↗</span></Link>
           </div>
           <div className="story-image">
-            <img src="/images/category-tshirts.jpg" alt="A FLASH CLOTHING T-shirt from the everyday edit" loading="lazy" />
+            <img src="/images/category-tshirts.jpg" alt="A DUSKRY CLOTHZ T-shirt from the everyday edit" loading="lazy" />
             <span>EVERYDAY, RECONSIDERED</span>
           </div>
-          <span className="story-watermark">FLASH</span>
+          <span className="story-watermark">DUSKRY</span>
         </section>
 
         <section className="featured-section section-wrap" id="featured" data-reveal>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">06 / THE FLASH SELECTION</p>
+              <p className="eyebrow">06 / THE DUSKRY SELECTION</p>
               <h2>Pieces with <em>presence.</em></h2>
             </div>
             <Link className="text-link" to="/shop">View the full collection <span>↗</span></Link>
@@ -1320,7 +1324,7 @@ function App() {
           <main>
             <ProductListingPage
               title="Shop"
-              eyebrow="THE COMPLETE FLASH EDIT"
+              eyebrow="THE COMPLETE DUSKRY EDIT"
               description="Explore the full collection and find the pieces that feel like you."
               products={visibleProducts}
               loading={loading}
@@ -1345,7 +1349,7 @@ function App() {
             <ProductListingPage
               title="New arrivals"
               eyebrow="JUST LANDED"
-              description="Fresh pieces from the latest FLASH CLOTHING drop."
+              description="Fresh pieces from the latest DUSKRY CLOTHZ drop."
               products={newArrivals}
               loading={loading}
               error={productError}
@@ -1569,8 +1573,8 @@ function App() {
             <Link className="brand footer-brand" to="/">
               <Bolt className="brand-bolt" />
               <span>
-                <b>FLASH</b>
-                <small>CLOTHING</small>
+                <b>DUSKRY</b>
+                <small>CLOTHZ</small>
               </span>
             </Link>
             <p>Quiet confidence. Considered essentials. Made to move with you.</p>
@@ -1598,7 +1602,7 @@ function App() {
             <a href="mailto:contact@flashclothing.com">Order assistance</a>
           </div>
           <div className="footer-newsletter">
-            <p className="footer-heading">The FLASH letter</p>
+            <p className="footer-heading">The DUSKRY letter</p>
             <p>New drops, considered edits and notes from the studio.</p>
             <form onSubmit={handleNewsletter}>
               <label className="visually-hidden" htmlFor="newsletter-email">Email address</label>
@@ -1616,7 +1620,7 @@ function App() {
           </div>
         </div>
         <div className="footer-bottom">
-          <small>© 2026 FLASH CLOTHING. ALL RIGHTS RESERVED.</small>
+          <small>© 2026 DUSKRY CLOTHZ. ALL RIGHTS RESERVED.</small>
           <span>Designed for your own pace.</span>
           <Link to="/contact">Contact</Link>
         </div>

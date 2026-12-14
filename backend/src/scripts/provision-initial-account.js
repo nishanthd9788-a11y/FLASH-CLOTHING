@@ -7,7 +7,7 @@ import { User } from "../models/User.js";
 
 const email = process.env.INITIAL_ACCOUNT_EMAIL?.trim().toLowerCase();
 const password = process.env.INITIAL_ACCOUNT_PASSWORD;
-const name = process.env.INITIAL_ACCOUNT_NAME?.trim() || "FLASH CLOTHING Account";
+const name = process.env.INITIAL_ACCOUNT_NAME?.trim() || "DUSKRY CLOTHZ Account";
 
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   throw new Error("Set a valid INITIAL_ACCOUNT_EMAIL before provisioning.");

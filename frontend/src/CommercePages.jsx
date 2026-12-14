@@ -143,7 +143,7 @@ export function CollectionsPage({ categories }) {
     <section className="route-page collections-page section-wrap">
       <Breadcrumbs items={[{ label: "Collections" }]} />
       <header className="route-heading">
-        <p className="eyebrow">FLASH CLOTHING / THE EDIT</p>
+        <p className="eyebrow">DUSKRY CLOTHZ / THE EDIT</p>
         <h1>Collections</h1>
         <p>Explore considered pieces, grouped by the way you like to wear them.</p>
       </header>
@@ -153,7 +153,7 @@ export function CollectionsPage({ categories }) {
             <img src={item.image} alt="" loading="lazy" />
             <span className="collection-route-number">{String(index + 1).padStart(2, "0")}</span>
             <span className="collection-route-caption">
-              <small>THE FLASH EDIT</small>
+              <small>THE DUSKRY EDIT</small>
               <b>{item.name}</b>
               <span>Explore the edit ↗</span>
             </span>
@@ -237,11 +237,11 @@ export function ProductDetailsPage({ products, loading: catalogLoading, onAdd, o
           )}
         </div>
         <div className="product-detail-copy">
-          <p className="eyebrow">{product.category} / FLASH CLOTHING</p>
+          <p className="eyebrow">{product.category} / DUSKRY CLOTHZ</p>
           <h1>{product.name}</h1>
           <p className="product-detail-price">{money(product.price)}</p>
           <p className="product-detail-description">
-            {product.description || "A considered everyday piece from the FLASH CLOTHING collection."}
+            {product.description || "A considered everyday piece from the DUSKRY CLOTHZ collection."}
           </p>
           {sizes.length > 0 && (
             <div className="product-size-options">
@@ -379,16 +379,16 @@ export function AboutPage() {
     <section className="route-page about-page section-wrap">
       <Breadcrumbs items={[{ label: "About us" }]} />
       <div className="about-hero">
-        <p className="eyebrow">FLASH CLOTHING / OUR POINT OF VIEW</p>
+        <p className="eyebrow">DUSKRY CLOTHZ / OUR POINT OF VIEW</p>
         <h1>Everyday,<br /><em>reconsidered.</em></h1>
         <p>Quiet confidence. Considered essentials. Made to move with you.</p>
       </div>
       <div className="about-story-grid">
-        <img src="/images/feature-fashion-03.jpg" alt="Editorial portrait for the FLASH CLOTHING collection" loading="lazy" />
+        <img src="/images/feature-fashion-03.jpg" alt="Editorial portrait for the DUSKRY CLOTHZ collection" loading="lazy" />
         <div>
-          <p className="eyebrow">THE FLASH STANDARD</p>
+          <p className="eyebrow">THE DUSKRY STANDARD</p>
           <h2>Made for your own pace.</h2>
-          <p>FLASH CLOTHING is for the ones who make the everyday their own. Thoughtful fits, uncomplicated comfort, and the freedom to show up exactly as you are.</p>
+          <p>DUSKRY CLOTHZ is for the ones who make the everyday their own. Thoughtful fits, uncomplicated comfort, and the freedom to show up exactly as you are.</p>
           <p>We believe personal style is built in the details: pieces that feel considered, wear easily, and leave room for you to make them yours.</p>
           <Link className="outline-button" to="/collections">Explore the collections <span>↗</span></Link>
         </div>
@@ -403,7 +403,7 @@ export function ContactPage() {
   function submitContact(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`FLASH CLOTHING enquiry: ${form.get("subject")}`);
+    const subject = encodeURIComponent(`DUSKRY CLOTHZ enquiry: ${form.get("subject")}`);
     const body = encodeURIComponent(
       `Name: ${form.get("name")}\nEmail: ${form.get("email")}\n\n${form.get("message")}`,
     );
@@ -419,7 +419,7 @@ export function ContactPage() {
         <header className="route-heading">
           <p className="eyebrow">WE’RE HERE TO HELP</p>
           <h1>Get in touch.</h1>
-          <p>Questions about an order, a product, or the FLASH edit? Send us a note.</p>
+          <p>Questions about an order, a product, or the DUSKRY edit? Send us a note.</p>
           <a className="contact-email" href="mailto:contact@flashclothing.com">contact@flashclothing.com ↗</a>
         </header>
         <form className="route-form" onSubmit={submitContact}>
@@ -442,7 +442,7 @@ export function AuthPage({ mode, onSubmit }) {
     <section className="route-page auth-page section-wrap">
       <Breadcrumbs items={[{ label: login ? "Sign in" : "Create account" }]} />
       <div className="auth-page-card">
-        <p className="eyebrow">FLASH CLOTHING / YOUR ACCOUNT</p>
+        <p className="eyebrow">DUSKRY CLOTHZ / YOUR ACCOUNT</p>
         <h1>{login ? "Welcome back." : "Join the movement."}</h1>
         <p>{login ? "Sign in to save your bag and continue where you left off." : "Create an account to keep your bag and orders together."}</p>
         <form className="route-form" onSubmit={onSubmit}>
@@ -452,7 +452,7 @@ export function AuthPage({ mode, onSubmit }) {
           <button className="primary-button" type="submit">{login ? "Sign in" : "Create account"} <span>↗</span></button>
         </form>
         <p className="auth-switch">
-          {login ? "New to FLASH?" : "Already have an account?"}{" "}
+          {login ? "New to DUSKRY?" : "Already have an account?"}{" "}
           <Link to={login ? "/register" : "/login"} state={location.state}>{login ? "Create an account" : "Sign in"}</Link>
         </p>
       </div>
@@ -505,7 +505,7 @@ export function AccountPage({ user, onSignOut }) {
     <section className="route-page account-page section-wrap">
       <Breadcrumbs items={[{ label: "Account" }]} />
       <header className="account-heading">
-        <div><p className="eyebrow">FLASH CLOTHING / YOUR ACCOUNT</p><h1>Good to have you, {user.name || "there"}.</h1></div>
+        <div><p className="eyebrow">DUSKRY CLOTHZ / YOUR ACCOUNT</p><h1>Good to have you, {user.name || "there"}.</h1></div>
         <button
           className="outline-button"
           type="button"
@@ -625,7 +625,7 @@ export function OrderSuccessPage() {
   const orderId = location.state?.orderId;
   return (
     <section className="route-page order-success-page section-wrap">
-      <p className="eyebrow">FLASH CLOTHING / ORDER CONFIRMED</p>
+      <p className="eyebrow">DUSKRY CLOTHZ / ORDER CONFIRMED</p>
       <div className="order-success-mark" aria-hidden="true">✓</div>
       <h1>Thank you.</h1>
       <p>{orderId ? `Your order ${orderId} has been paid and confirmed.` : "Your order confirmation is available in your account order history."}</p>
@@ -642,7 +642,7 @@ export function NotFoundPage() {
     <section className="route-page not-found-page section-wrap">
       <p className="eyebrow">404 / THIS EDIT ISN’T HERE</p>
       <h1>Lost your way?</h1>
-      <p>The page may have moved. The FLASH collection is still right here.</p>
+      <p>The page may have moved. The DUSKRY collection is still right here.</p>
       <Link className="primary-button" to="/">Return home <span>↗</span></Link>
     </section>
   );

@@ -420,7 +420,7 @@ export function ContactPage() {
           <p className="eyebrow">WE’RE HERE TO HELP</p>
           <h1>Get in touch.</h1>
           <p>Questions about an order, a product, or the DUSKRY edit? Send us a note.</p>
-          <a className="contact-email" href="mailto:contact@flashclothing.com">contact@flashclothing.com ↗</a>
+          <a className="contact-email" href="mailto:contact@flashclothing.com">Email our studio ↗</a>
         </header>
         <form className="route-form" onSubmit={submitContact}>
           <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>
